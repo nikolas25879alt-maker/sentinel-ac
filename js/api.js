@@ -39,6 +39,12 @@ window.SentinelApi = {
   getScan(sessionId) {
     return this.request(`/api/scans/${encodeURIComponent(sessionId)}`);
   },
+  cancelScan(sessionId) {
+    return this.request(`/api/scans/${encodeURIComponent(sessionId)}/cancel`, {
+      method: 'POST',
+      staffAuth: true,
+    });
+  },
   exportScanUrl(sessionId, format = 'txt') {
     const base = window.getApiBase();
     return `${base}/api/scans/${encodeURIComponent(sessionId)}/export?format=${encodeURIComponent(format)}`;

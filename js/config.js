@@ -4,7 +4,7 @@
 window.SENTINEL_CONFIG = {
   BRAND_NAME: 'sentinel',
   BRAND_TLD: '.ac',
-  CURRENT_VERSION: '4.2.0',
+  CURRENT_VERSION: '4.3.0',
   DEFAULT_API_BASE: 'https://sentinel-ac-api.nikolas25879alt.workers.dev',
 };
 

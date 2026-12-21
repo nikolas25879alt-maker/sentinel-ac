@@ -34,103 +34,175 @@
     </div>
 </nav>
 
-<main class="lp-main">
-    <div class="lp-crumbs">
-        <a href="index.html">Home</a> <span>/</span>
-        <a href="dashboard.html">Dashboard</a> <span>/</span>
-        <span id="crumb-id">Scan Results</span>
+<!-- Sticky Top LIVE Bar (visible while session is waiting / active / scanning / cancelled) -->
+<div class="sr-live-bar" id="sr-live-bar" hidden>
+    <div class="sr-live-bar-inner">
+        <span class="sr-live-badge" id="sr-live-badge"><span class="live-pulse"></span> LIVE</span>
+        <div class="sr-live-track" aria-hidden="true">
+            <div class="sr-live-fill" id="sr-live-fill" style="width: 0%;"></div>
+        </div>
+        <div class="sr-live-meta">
+            <span class="sr-live-pct" id="sr-live-pct">0%</span>
+            <span class="sr-live-stage" id="sr-live-stage">Initializing...</span>
+            <button type="button" class="sr-stop-btn" id="btn-stop-scan" hidden><i class="fas fa-stop"></i> Stop Scan</button>
+        </div>
     </div>
+</div>
 
-    <div class="xs-banner" id="scan-banner" hidden>
-        <i class="fas fa-circle-info" id="banner-icon"></i>
-        <div id="banner-text" style="flex: 1;"></div>
-    </div>
-
-    <header class="xs-head">
+<div class="sr-shell">
+    <!-- Sticky Left Forensic Sidebar -->
+    <aside class="sr-sidebar" aria-label="Forensic report navigation">
         <div>
-            <div class="xs-title">
-                <h1>Scan Results</h1>
-                <span class="chip" id="chip-game"><i class="fas fa-gamepad"></i> FiveM</span>
-                <span class="chip" id="chip-mode">Deep Scan</span>
-                <span class="chip chip-info" id="chip-status">Loading</span>
+            <div class="sr-nav-group-label">Forensic Report</div>
+            <div class="sr-nav-list">
+                <a href="#summary" class="sr-nav-item active" data-spy-target="summary">
+                    <i class="fas fa-chart-simple"></i> <span>Summary</span>
+                </a>
             </div>
-            <p class="xs-sub" id="scan-subtitle">Forensic analysis of everything the scanner recorded on this machine.</p>
         </div>
-        <div class="xs-actions">
-            <button type="button" class="btn btn-sm" id="btn-copy-link"><i class="fas fa-link"></i> Copy Share Link</button>
-            <button type="button" class="btn btn-sm" id="btn-export-txt"><i class="fas fa-download"></i> .TXT</button>
-            <button type="button" class="btn btn-sm" id="btn-export-json"><i class="fas fa-file-code"></i> .JSON</button>
-            <a href="docs.html" class="btn btn-sm"><i class="fas fa-circle-question"></i> Docs</a>
-        </div>
-    </header>
 
-    <div class="xs-verdict-banner" id="verdict-banner" hidden>
-        <div class="xs-verdict-banner-left">
-            <div class="xs-verdict-icon"><i class="fas fa-shield-halved" id="verdict-icon"></i></div>
+        <div>
+            <div class="sr-nav-group-label">Findings</div>
+            <div class="sr-nav-list" id="sidebar-findings"></div>
+        </div>
+
+        <div>
+            <div class="sr-nav-group-label">Context</div>
+            <div class="sr-nav-list" id="sidebar-context"></div>
+        </div>
+
+        <div>
+            <div class="sr-nav-group-label">Elsewhere</div>
+            <div class="sr-nav-list">
+                <a href="docs.html" class="sr-nav-item"><i class="fas fa-book"></i> <span>Detection Docs</span></a>
+                <a href="tools.html" class="sr-nav-item"><i class="fas fa-wrench"></i> <span>Free Tools</span></a>
+                <a href="dashboard.html" class="sr-nav-item"><i class="fas fa-arrow-left"></i> <span>Back to dashboard</span></a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Forensic Column -->
+    <main class="sr-content">
+        <div class="xs-banner" id="scan-banner" hidden>
+            <i class="fas fa-circle-info" id="banner-icon"></i>
+            <div id="banner-text" style="flex: 1;"></div>
+        </div>
+
+        <header class="xs-head">
             <div>
-                <h2 id="verdict-title">Verdict</h2>
-                <p id="verdict-desc"></p>
+                <div class="xs-title">
+                    <h1>Scan Results</h1>
+                    <span class="chip" id="chip-game"><i class="fas fa-gamepad"></i> FiveM</span>
+                    <span class="chip" id="chip-mode">Deep Scan</span>
+                    <span class="chip chip-info" id="chip-status">Loading</span>
+                </div>
+                <p class="xs-sub" id="scan-subtitle">Forensic analysis of everything the scanner recorded on this machine. <span class="sr-ref-id" id="scan-ref-id"></span></p>
             </div>
-        </div>
-        <div class="xs-verdict-meta" id="verdict-meta"></div>
-    </div>
-
-    <section class="xs-verdict" id="summary">
-        <div class="xs-verdict-grid">
-            <div class="xs-tile xs-tile-detection">
-                <span class="xs-tile-label"><span class="xs-dot"></span> Detections</span>
-                <span class="xs-tile-value" id="val-detections">0</span>
-                <span class="xs-tile-hint">Confirmed cheat evidence</span>
+            <div class="xs-actions">
+                <button type="button" class="btn btn-sm" id="btn-copy-link"><i class="fas fa-link"></i> Copy Link</button>
+                <button type="button" class="btn btn-sm" id="btn-export-txt"><i class="fas fa-download"></i> .TXT</button>
+                <button type="button" class="btn btn-sm" id="btn-export-json"><i class="fas fa-file-code"></i> .JSON</button>
+                <a href="docs.html" class="btn btn-sm"><i class="fas fa-circle-question"></i> What does a flag mean?</a>
             </div>
-            <div class="xs-tile xs-tile-warning">
-                <span class="xs-tile-label"><span class="xs-dot"></span> Warnings</span>
-                <span class="xs-tile-value" id="val-warnings">0</span>
-                <span class="xs-tile-hint">Needs a human decision</span>
+        </header>
+
+        <div class="xs-verdict-banner" id="verdict-banner" hidden>
+            <div class="xs-verdict-banner-left">
+                <div class="xs-verdict-icon"><i class="fas fa-shield-halved" id="verdict-icon"></i></div>
+                <div>
+                    <h2 id="verdict-title">Verdict</h2>
+                    <p id="verdict-desc"></p>
+                </div>
             </div>
-            <div class="xs-tile xs-tile-info">
-                <span class="xs-tile-label"><span class="xs-dot"></span> Information</span>
-                <span class="xs-tile-value" id="val-info">0</span>
-                <span class="xs-tile-hint">Context, not evidence</span>
+            <div class="xs-verdict-meta" id="verdict-meta"></div>
+        </div>
+
+        <section class="xs-verdict" id="summary">
+            <div class="xs-verdict-grid">
+                <div class="xs-tile xs-tile-detection">
+                    <span class="xs-tile-label"><span class="xs-dot"></span> Detections</span>
+                    <span class="xs-tile-value" id="val-detections">0</span>
+                    <span class="xs-tile-hint">Confirmed cheat evidence</span>
+                </div>
+                <div class="xs-tile xs-tile-warning">
+                    <span class="xs-tile-label"><span class="xs-dot"></span> Warnings</span>
+                    <span class="xs-tile-value" id="val-warnings">0</span>
+                    <span class="xs-tile-hint">Needs a human decision</span>
+                </div>
+                <div class="xs-tile xs-tile-info">
+                    <span class="xs-tile-label"><span class="xs-dot"></span> Information</span>
+                    <span class="xs-tile-value" id="val-info">0</span>
+                    <span class="xs-tile-hint">Context, not evidence</span>
+                </div>
+                <div class="xs-tile xs-tile-total">
+                    <span class="xs-tile-label"><span class="xs-dot"></span> Total entries</span>
+                    <span class="xs-tile-value" id="val-total">0</span>
+                    <span class="xs-tile-hint">Across 7 categories</span>
+                </div>
             </div>
-            <div class="xs-tile xs-tile-total">
-                <span class="xs-tile-label"><span class="xs-dot"></span> Total entries</span>
-                <span class="xs-tile-value" id="val-total">0</span>
-                <span class="xs-tile-hint">Across 7 categories</span>
+            <div class="xs-bar" aria-hidden="true">
+                <span class="xs-seg-detection" id="bar-det" style="width: 0%"></span>
+                <span class="xs-seg-warning" id="bar-warn" style="width: 0%"></span>
+                <span class="xs-seg-info" id="bar-info" style="width: 0%"></span>
             </div>
-        </div>
-        <div class="xs-bar" aria-hidden="true">
-            <span class="xs-seg-detection" id="bar-det" style="width: 0%"></span>
-            <span class="xs-seg-warning" id="bar-warn" style="width: 0%"></span>
-            <span class="xs-seg-info" id="bar-info" style="width: 0%"></span>
-        </div>
-        <div class="xs-facts" id="facts-strip"></div>
-    </section>
+            <div class="xs-facts" id="facts-strip"></div>
+        </section>
 
-    <div class="xs-jump" id="jump-bar" role="navigation" aria-label="Jump to a section"></div>
+        <!-- Sleek 2-Row Filter & Privacy Toolbar Card -->
+        <section class="sr-toolbar" aria-label="Filter and privacy controls">
+            <div class="sr-toolbar-row">
+                <div class="sr-search-box">
+                    <i class="fas fa-magnifying-glass"></i>
+                    <input type="search" class="input" id="finding-search" placeholder="Search every finding, path and timestamp">
+                </div>
+                <button type="button" class="sr-sev-pill" data-severity="detection" aria-pressed="false"><span class="xs-dot" style="background:var(--danger)"></span> Detections</button>
+                <button type="button" class="sr-sev-pill" data-severity="warning" aria-pressed="false"><span class="xs-dot" style="background:var(--warn)"></span> Warnings</button>
+                <button type="button" class="sr-sev-pill" data-severity="info" aria-pressed="false"><span class="xs-dot" style="background:var(--info)"></span> Info</button>
+                <button type="button" class="sr-check-pill" id="filter-since-logon" aria-pressed="false" title="Show only findings occurring at or after User Logon Time">
+                    <i class="far fa-square" id="since-logon-icon"></i> Since logon
+                </button>
+                <div class="sr-date-group" title="Filter findings by date (DD / MM / YYYY)">
+                    <input type="text" class="sr-date-in" id="date-dd" maxlength="2" placeholder="DD" inputmode="numeric" aria-label="Day">
+                    <span>/</span>
+                    <input type="text" class="sr-date-in" id="date-mm" maxlength="2" placeholder="MM" inputmode="numeric" aria-label="Month">
+                    <span>/</span>
+                    <input type="text" class="sr-date-in year" id="date-yyyy" maxlength="4" placeholder="YYYY" inputmode="numeric" aria-label="Year">
+                    <button type="button" class="sr-date-clear" id="btn-date-clear" hidden title="Clear date filter">&times;</button>
+                </div>
+            </div>
+            <div class="sr-toolbar-row">
+                <button type="button" class="sr-privacy-toggle" id="btn-hide-user" aria-pressed="false" title="Blur Windows usernames in file paths for streams & screenshots">
+                    <i class="fas fa-eye-slash"></i>
+                    <span>Username hidden</span>
+                    <span class="sr-switch" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="sr-sev-pill" id="btn-toggle-all" title="Collapse or expand all sections and groups">
+                    <i class="fas fa-chevron-down"></i> Collapse all
+                </button>
+                <button type="button" class="sr-sev-pill" id="filter-vt" aria-pressed="false">
+                    <i class="fas fa-shield-virus text-info"></i> Has VirusTotal <span class="xs-count" id="cnt-vt">0</span>
+                </button>
+                <button type="button" class="sr-sev-pill" id="filter-executed" aria-pressed="false">
+                    <i class="fas fa-terminal text-warn"></i> Executed <span class="xs-count" id="cnt-executed">0</span>
+                </button>
+                <span class="sr-entries-count" id="visible-entries-count">0 entries</span>
+            </div>
+        </section>
 
-    <div class="xs-filters" role="group" aria-label="Filter scan findings">
-        <button type="button" class="xs-filter xs-filter-detection" data-severity="detection" aria-pressed="false"><span class="xs-dot"></span> Detections</button>
-        <button type="button" class="xs-filter xs-filter-warning" data-severity="warning" aria-pressed="false"><span class="xs-dot"></span> Warnings</button>
-        <button type="button" class="xs-filter xs-filter-info" data-severity="info" aria-pressed="false"><span class="xs-dot"></span> Info</button>
-        <button type="button" class="xs-filter" id="filter-vt" aria-pressed="false"><i class="fas fa-shield-virus text-info"></i> Has VirusTotal Hash <span class="xs-count" id="cnt-vt">0</span></button>
-        <button type="button" class="xs-filter" id="filter-executed" aria-pressed="false"><i class="fas fa-terminal text-warn"></i> Executed Files <span class="xs-count" id="cnt-executed">0</span></button>
-        <button type="button" class="btn btn-xs btn-ghost" id="btn-toggle-all" title="Collapse or expand all sections"><i class="fas fa-compress"></i> Collapse All</button>
-        <input type="search" class="input xs-search-inline" id="finding-search" placeholder="Filter findings by keyword, hash, or path...">
-    </div>
+        <div id="sections-root"></div>
 
-    <div id="sections-root"></div>
-
-    <section class="panel" id="notes-panel" style="margin-top: 24px;">
-        <div class="panel-head">
-            <h3><i class="fas fa-note-sticky text-accent"></i> Staff Notes</h3>
-            <button type="button" class="btn btn-sm btn-primary" id="btn-save-notes" hidden><i class="fas fa-floppy-disk"></i> Save Notes</button>
-        </div>
-        <div class="panel-body">
-            <textarea class="textarea" id="staff-notes" placeholder="Add investigation notes, ban reason, or follow-up details for this scan..."></textarea>
-            <div id="notes-status" class="text-muted" style="font-size: 12px; margin-top: 8px;"></div>
-        </div>
-    </section>
-</main>
+        <section class="panel" id="notes-panel" style="margin-top: 24px;">
+            <div class="panel-head">
+                <h3><i class="fas fa-note-sticky text-accent"></i> Staff Notes</h3>
+                <button type="button" class="btn btn-sm btn-primary" id="btn-save-notes" hidden><i class="fas fa-floppy-disk"></i> Save Notes</button>
+            </div>
+            <div class="panel-body">
+                <textarea class="textarea" id="staff-notes" placeholder="Add investigation notes, ban reason, or follow-up details for this scan..."></textarea>
+                <div id="notes-status" class="text-muted" style="font-size: 12px; margin-top: 8px;"></div>
+            </div>
+        </section>
+    </main>
+</div>
 
 <footer class="footer-compact">
     <div class="footer-bottom">
@@ -144,26 +216,83 @@
 <script src="js/demo-data.js"></script>
 <script>
 const SECTIONS = [
-    { key: 'cheats', title: 'Cheats Found', icon: 'fas fa-crosshairs', note: 'Known cheat software, loaders, drivers and injectors traced on this machine', primary: true },
-    { key: 'indications', title: 'Key Indications', icon: 'fas fa-flag', note: 'Bypasses, tampering, DMA hardware and anti-forensic activity' },
-    { key: 'suspicious', title: 'Suspicious Files', icon: 'fas fa-file-shield', note: 'Unsigned, packed, vulnerable BYOVD or oddly named files worth a second look' },
-    { key: 'defender', title: 'Defender History', icon: 'fas fa-shield-halved', note: 'Files Windows Defender quarantined or flagged as malicious' },
-    { key: 'devices', title: 'Devices Removed', icon: 'fab fa-usb', note: 'Storage and input devices disconnected before or after logon' },
-    { key: 'system', title: 'System Information', icon: 'fas fa-desktop', note: 'Machine facts and service timings the findings above are read against' },
-    { key: 'accounts', title: 'Alt Accounts', icon: 'fas fa-user-group', note: 'Game and platform accounts signed in on this machine' },
+    { key: 'cheats', group: 'findings', title: 'Cheats Found', icon: 'fas fa-crosshairs', note: 'Known cheat software, loaders, drivers and injectors traced on this machine', primary: true },
+    { key: 'indications', group: 'findings', title: 'Key Indications', icon: 'fas fa-flag', note: 'Bypasses, tampering, DMA hardware and anti-forensic activity' },
+    { key: 'suspicious', group: 'findings', title: 'Suspicious Files', icon: 'fas fa-file-shield', note: 'Unsigned, packed, vulnerable BYOVD or oddly named files worth a second look' },
+    { key: 'defender', group: 'findings', title: 'Defender History', icon: 'fas fa-shield-halved', note: 'Files Windows Defender quarantined or flagged as malicious' },
+    { key: 'devices', group: 'findings', title: 'Devices Removed', icon: 'fab fa-usb', note: 'Storage and input devices disconnected before or after logon' },
+    { key: 'system', group: 'context', title: 'System Information', icon: 'fas fa-desktop', note: 'Machine facts and service timings the findings above are read against' },
+    { key: 'accounts', group: 'context', title: 'Alt Accounts', icon: 'fas fa-user-group', note: 'Game and platform accounts signed in on this machine' },
 ];
 
 const esc = window.SentinelUI.esc;
 const collapsedSections = new Set();
+const groupOpenState = new Map();
 let activeSeverity = '';
 let activeQuery = '';
+let filterSinceLogon = false;
 let filterVtOnly = false;
 let filterExecutedOnly = false;
+let filterDateDD = '';
+let filterDateMM = '';
+let filterDateYYYY = '';
+let hideUsernames = localStorage.getItem('sentinel_hide_usernames') === '1';
+let currentUserLogonMs = null;
 let pollTimer = null;
 let lastReportData = null;
 let lastRenderFingerprint = '';
 let currentSessionId = '';
 let currentIsDemo = false;
+
+function syncPrivacyToggle() {
+    document.body.classList.toggle('hide-usernames', hideUsernames);
+    const btn = document.getElementById('btn-hide-user');
+    btn.classList.toggle('is-on', hideUsernames);
+    btn.setAttribute('aria-pressed', hideUsernames ? 'true' : 'false');
+}
+syncPrivacyToggle();
+
+function parseUtcTimestamp(str) {
+    if (!str || typeof str !== 'string') return null;
+    const m = str.trim().match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
+    if (!m) return null;
+    const ms = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6] || 0));
+    return Number.isFinite(ms) ? ms : null;
+}
+
+function formatRelativeAge(tsStr, refMs) {
+    const ms = parseUtcTimestamp(tsStr);
+    if (ms === null) return '';
+    const diffSec = Math.floor((refMs - ms) / 1000);
+    if (diffSec < 0 || !Number.isFinite(diffSec)) return '';
+    if (diffSec < 60) return 'just now';
+
+    const minsTotal = Math.floor(diffSec / 60);
+    const hoursTotal = Math.floor(minsTotal / 60);
+    const daysTotal = Math.floor(hoursTotal / 24);
+    const years = Math.floor(daysTotal / 365);
+    const remDaysAfterYears = daysTotal % 365;
+    const months = Math.floor(remDaysAfterYears / 30);
+    const days = remDaysAfterYears % 30;
+    const hours = hoursTotal % 24;
+    const mins = minsTotal % 60;
+
+    const parts = [];
+    if (years > 0) parts.push(`${years} ${years === 1 ? 'year' : 'years'}`);
+    if (months > 0) parts.push(`${months} ${months === 1 ? 'month' : 'months'}`);
+    if (days > 0) parts.push(`${days} ${days === 1 ? 'day' : 'days'}`);
+    if (hours > 0 && parts.length < 2) parts.push(`${hours} ${hours === 1 ? 'hour' : 'hours'}`);
+    if (mins > 0 && parts.length < 2) parts.push(`${mins} ${mins === 1 ? 'minute' : 'minutes'}`);
+    return parts.length ? `(${parts.slice(0, 3).join(', ')} ago)` : '';
+}
+
+function formatDetailWithUsernameMask(rawDetail) {
+    const escaped = esc(rawDetail || '');
+    return escaped.replace(/([A-Za-z]:\\Users\\)([^\\/:*?"<>|\s]+)/gi, (_, prefix, user) => {
+        if (/^(public|default|default user|all users)$/i.test(user)) return prefix + user;
+        return `${prefix}<span class="usr-masked">${user}</span>`;
+    });
+}
 
 function extractSha256(f) {
     const direct = (f.sha256 || '').trim();
@@ -222,30 +351,17 @@ function buildDeviceHuntUrl(rawId) {
     return `https://devicehunt.com/search/type/usb/vendor/${encodeURIComponent(str)}`;
 }
 
-function buildSmartPills(sectionKey, f) {
+function buildExtraPills(sectionKey, f, sha) {
     const extras = [];
     const title = String(f.title || '');
     const detail = String(f.detail || '');
 
-    // 1. SHA-256 -> Prominent VirusTotal button + Copy SHA-256
-    let sha = (f.sha256 || '').trim();
-    if (!/^[a-f0-9]{64}$/i.test(sha)) {
-        const inlineSha = detail.match(/\b([a-f0-9]{64})\b/i);
-        if (inlineSha) sha = inlineSha[1];
-    }
-    if (/^[a-f0-9]{64}$/i.test(sha)) {
-        const lowerSha = sha.toLowerCase();
-        const shortSha = lowerSha.slice(0, 14) + '\u2026';
+    if (sha) {
         extras.push(
-            `<a class="xs-pill xs-pill-vt" href="https://www.virustotal.com/gui/file/${encodeURIComponent(lowerSha)}" target="_blank" rel="noopener noreferrer" title="Inspect SHA-256 on VirusTotal">` +
-            `<i class="fas fa-shield-virus"></i> VirusTotal (${esc(shortSha)}) <i class="fas fa-arrow-up-right-from-square" style="font-size:9px;"></i></a>`
-        );
-        extras.push(
-            `<button type="button" class="xs-pill" data-copy="${esc(lowerSha)}" data-copy-label="Copied SHA-256!"><i class="fas fa-copy"></i> Copy SHA-256</button>`
+            `<button type="button" class="xs-pill" data-copy="${esc(sha)}" data-copy-label="Copied SHA-256!"><i class="fas fa-copy"></i> Copy SHA-256 (${esc(sha.slice(0, 12))}&hellip;)</button>`
         );
     }
 
-    // 2. Steam Account -> 17-digit SteamID64 (7656119...) -> Steam Profile + Copy ID
     const steamMatch = detail.match(/\b(7656119\d{10})\b/);
     if (steamMatch && (sectionKey === 'accounts' || /steam/i.test(title))) {
         const steam64 = steamMatch[1];
@@ -258,7 +374,6 @@ function buildSmartPills(sectionKey, f) {
         );
     }
 
-    // 3. Discord Account -> 17-20 digit snowflake ID -> Copy Discord ID + Discord Lookup
     if (/discord/i.test(title) || (sectionKey === 'accounts' && /discord/i.test(detail))) {
         const idMatches = [...detail.matchAll(/\b(\d{17,20})\b/g)].map((m) => m[1]).filter((id) => !/^7656119\d{10}$/.test(id));
         const discordId = idMatches[0];
@@ -273,7 +388,6 @@ function buildSmartPills(sectionKey, f) {
         }
     }
 
-    // 4. R6 / Ubisoft Account -> Stats.cc link
     if (sectionKey === 'accounts' && /r6|ubisoft|siege/i.test(title)) {
         const cleanUser = detail.replace(/\(.*?\)/g, '').trim().split(/\s+/)[0];
         if (cleanUser) {
@@ -284,7 +398,6 @@ function buildSmartPills(sectionKey, f) {
         }
     }
 
-    // 5. USB / PCIe Device -> Device Hunt lookup
     let devId = (f.deviceId || '').trim();
     if (!devId) {
         const devMatch = detail.match(/(?:VID_[0-9A-Fa-f]{4}(?:&PID_[0-9A-Fa-f]{4})?|VEN_[0-9A-Fa-f]{4}(?:&DEV_[0-9A-Fa-f]{4})?)/i);
@@ -298,6 +411,43 @@ function buildSmartPills(sectionKey, f) {
     }
 
     return extras;
+}
+
+function updateLiveBar(session, isDemo) {
+    const bar = document.getElementById('sr-live-bar');
+    const badge = document.getElementById('sr-live-badge');
+    const fill = document.getElementById('sr-live-fill');
+    const pctEl = document.getElementById('sr-live-pct');
+    const stageEl = document.getElementById('sr-live-stage');
+    const stopBtn = document.getElementById('btn-stop-scan');
+
+    const status = String(session.status || '').toLowerCase();
+    const isLive = !isDemo && (status === 'waiting' || status === 'active' || status === 'scanning');
+    const isCancelled = !isDemo && status === 'cancelled';
+
+    if (!isLive && !isCancelled) {
+        bar.hidden = true;
+        document.body.classList.remove('has-live-bar');
+        return;
+    }
+
+    bar.hidden = false;
+    document.body.classList.add('has-live-bar');
+    bar.classList.toggle('is-cancelled', isCancelled);
+
+    const pct = Math.max(0, Math.min(100, Number(session.progressPercent) || 0));
+    fill.style.width = `${pct}%`;
+    pctEl.textContent = `${pct}%`;
+    stageEl.textContent = session.stageLabel || session.progressStatus || (isCancelled ? 'Cancelled by staff' : 'Scanning...');
+
+    if (isCancelled) {
+        badge.innerHTML = '<span class="live-pulse"></span> STOPPED';
+        stopBtn.hidden = true;
+    } else {
+        badge.innerHTML = '<span class="live-pulse"></span> LIVE';
+        stopBtn.hidden = !Boolean(window.getStaffToken());
+        stopBtn.disabled = false;
+    }
 }
 
 function updateVerdictBanner(session, scan, detCount, warnCount, infoCount) {
@@ -363,15 +513,97 @@ function configureNotesEditor(isDemo) {
     }
 }
 
+function renderFindingRow(sectionKey, f) {
+    const sha = extractSha256(f);
+    const hasVt = Boolean(sha);
+    const isExec = isExecutedFinding(f);
+    const extras = buildExtraPills(sectionKey, f, sha);
+    const tagHtml = buildFindingTag(f);
+    const sevLabel = f.severity === 'detection' ? 'Detection' : f.severity === 'warning' ? 'Warning' : 'Information';
+    const tsStr = String(f.eventTime || '').trim();
+    const tsMs = parseUtcTimestamp(tsStr);
+    const searchBlob = `${f.title || ''} ${f.detail || ''} ${sha} ${f.deviceId || ''} ${f.docSlug || ''} ${tsStr}`.toLowerCase();
+
+    const vtBtn = hasVt
+        ? `<a class="xs-vt-compact" href="https://www.virustotal.com/gui/file/${encodeURIComponent(sha)}" target="_blank" rel="noopener noreferrer" title="Inspect SHA-256 on VirusTotal"><i class="fas fa-shield-virus"></i> VirusTotal</a>`
+        : '';
+
+    return `
+        <li class="xs-item xs-item-${esc(f.severity)}"
+            data-severity="${esc(f.severity)}"
+            data-has-vt="${hasVt ? '1' : '0'}"
+            data-executed="${isExec ? '1' : '0'}"
+            data-ts-ms="${tsMs !== null ? tsMs : ''}"
+            data-ts-raw="${esc(tsStr)}"
+            data-search="${esc(searchBlob)}">
+            <div class="xs-item-main">
+                <div class="xs-item-name"><span>${esc(f.title)}</span>${tagHtml}</div>
+                <div class="xs-item-detail">${formatDetailWithUsernameMask(f.detail)}</div>
+                ${extras.length ? `<div class="xs-item-extras">${extras.join('')}</div>` : ''}
+            </div>
+            <div class="xs-item-right">
+                <div class="xs-item-time"><i class="fas fa-clock"></i> <span>${esc(tsStr || 'N/A')}</span></div>
+                <a class="xs-doc-icon" href="docs.html#${esc(f.docSlug || 'general')}" title="What this means in Detection Docs"><i class="fas fa-question"></i></a>
+                ${vtBtn}
+                <span class="xs-status xs-status-${esc(f.severity)}">${sevLabel}</span>
+            </div>
+        </li>
+    `;
+}
+
+function groupFindingsByTitle(items) {
+    const groups = [];
+    const byTitle = new Map();
+    for (const item of items) {
+        const key = String(item.title || '').trim();
+        if (!byTitle.has(key)) {
+            const g = { title: key, items: [] };
+            byTitle.set(key, g);
+            groups.push(g);
+        }
+        byTitle.get(key).items.push(item);
+    }
+    return groups;
+}
+
+function highestSeverity(items) {
+    if (items.some((i) => i.severity === 'detection')) return 'detection';
+    if (items.some((i) => i.severity === 'warning')) return 'warning';
+    return 'info';
+}
+
+function renderSidebar(bySection) {
+    const findingsEl = document.getElementById('sidebar-findings');
+    const contextEl = document.getElementById('sidebar-context');
+    const currentActive = document.querySelector('.sr-nav-item.active')?.dataset?.spyTarget || 'summary';
+
+    const buildItem = (s) => {
+        const items = bySection[s.key] || [];
+        const hasDet = items.some((i) => i.severity === 'detection');
+        const activeClass = currentActive === `sec-${s.key}` ? ' active' : '';
+        return `
+            <a href="#sec-${s.key}" class="sr-nav-item${hasDet ? ' has-det' : ''}${activeClass}" data-spy-target="sec-${s.key}">
+                <i class="${s.icon}"></i>
+                <span>${esc(s.title)}</span>
+                <span class="sr-nav-count">${items.length}</span>
+            </a>`;
+    };
+
+    findingsEl.innerHTML = SECTIONS.filter((s) => s.group === 'findings').map(buildItem).join('');
+    contextEl.innerHTML = SECTIONS.filter((s) => s.group === 'context').map(buildItem).join('');
+}
+
 function renderReport(data) {
     lastReportData = data;
     const { session, scan, findings = [], isDemo } = data;
 
-    // Fingerprint to eliminate DOM flicker when polling returns identical data
+    updateLiveBar(session, Boolean(isDemo));
+
     const fp = JSON.stringify({
         st: session.status,
         p: session.progressPercent,
         ps: session.progressStatus,
+        sl: session.stageLabel || '',
         v: scan?.verdict,
         n: scan?.notes,
         f: findings.map((x) => `${x.section}|${x.severity}|${x.title}|${x.detail}|${x.sha256 || ''}|${x.deviceId || ''}|${x.eventTime || ''}`),
@@ -381,9 +613,9 @@ function renderReport(data) {
     const bannerIcon = document.getElementById('banner-icon');
     const bannerText = document.getElementById('banner-text');
 
-    document.getElementById('crumb-id').textContent = isDemo ? 'Example Scan' : `Session ${session.id}`;
     document.getElementById('chip-game').innerHTML = `<i class="fas fa-gamepad"></i> ${esc(session.game || 'FiveM')}`;
     document.getElementById('chip-mode').textContent = (session.scanMode === 'quick' ? 'Quick Scan' : 'Deep Scan');
+    document.getElementById('scan-ref-id').textContent = isDemo ? 'Reference EXAMPLE' : `Reference ${session.id}`;
 
     const detCount = findings.filter((f) => f.severity === 'detection').length;
     const warnCount = findings.filter((f) => f.severity === 'warning').length;
@@ -398,16 +630,17 @@ function renderReport(data) {
         banner.className = 'xs-banner';
         bannerIcon.className = 'fas fa-circle-info';
         bannerText.innerHTML = '<strong>This is an example scan, not a live PC.</strong> Open the <a href="dashboard.html">Staff Dashboard</a> to generate 6-digit PINs and stream real live reports.';
+    } else if (session.status === 'cancelled') {
+        statusChip.textContent = 'CANCELLED';
+        statusChip.className = 'chip chip-danger';
+        banner.hidden = false;
+        banner.className = 'xs-banner xs-banner-danger';
+        bannerIcon.className = 'fas fa-ban';
+        bannerText.innerHTML = '<strong>Scan was stopped by staff.</strong> Partial findings captured before cancellation are shown below.';
     } else if (session.status !== 'completed') {
         statusChip.textContent = `${String(session.status || 'scanning').toUpperCase()} (${session.progressPercent || 0}%)`;
         statusChip.className = 'chip chip-accent';
-        banner.hidden = false;
-        banner.className = 'xs-banner xs-banner-live';
-        bannerIcon.className = 'fas fa-spinner fa-spin';
-        bannerText.innerHTML = `
-            <strong>Live Incremental Scan in Progress (${session.progressPercent || 0}%)</strong> &mdash; ${esc(session.progressStatus || 'Scanning...')}
-            <div class="progress-track"><div class="progress-fill" style="width:${session.progressPercent || 0}%"></div></div>
-        `;
+        banner.hidden = true;
     } else {
         const verdict = (scan?.verdict || (detCount > 0 ? 'FLAGGED' : warnCount > 0 ? 'REVIEW' : 'CLEAN')).toUpperCase();
         statusChip.textContent = verdict;
@@ -434,17 +667,24 @@ function renderReport(data) {
     document.getElementById('bar-warn').style.width = `${pct(warnCount)}%`;
     document.getElementById('bar-info').style.width = `${pct(infoCount)}%`;
 
+    const refMs = parseUtcTimestamp(scan?.completed_at || session.completedAt || '') || Date.now();
+    currentUserLogonMs = parseUtcTimestamp(scan?.user_logon_time || '');
+
+    const winInstalledAge = formatRelativeAge(scan?.windows_installed, refMs);
+    const logonAge = formatRelativeAge(scan?.user_logon_time, refMs);
+    const pcStartAge = formatRelativeAge(scan?.pc_start_time, refMs);
+
     const facts = [
-        ['Scan', scan?.completed_at || session.completedAt || 'In progress'],
-        ['Player', session.playerTag || scan?.user_name || '—'],
-        ['User logon', scan?.user_logon_time || '—'],
-        ['PC start', scan?.pc_start_time || '—'],
-        ['Windows installed', scan?.windows_installed || '—'],
-        ['Serial', scan?.serial_number || '—'],
-        ['Proxy / VPN', scan?.proxy_vpn || 'Not found'],
+        ['Scan', scan?.completed_at || session.completedAt || 'In progress', ''],
+        ['Windows installed', scan?.windows_installed || '—', winInstalledAge],
+        ['User logon', scan?.user_logon_time || '—', logonAge],
+        ['PC start', scan?.pc_start_time || '—', pcStartAge],
+        ['Player', session.playerTag || scan?.user_name || '—', ''],
+        ['Serial', scan?.serial_number || '—', ''],
+        ['Proxy / VPN', scan?.proxy_vpn || 'Not found', ''],
     ];
     document.getElementById('facts-strip').innerHTML = facts
-        .map(([k, v]) => `<div class="xs-fact"><span class="xs-fact-label">${esc(k)}</span><span class="xs-fact-value">${esc(v)}</span></div>`)
+        .map(([k, v, age]) => `<div class="xs-fact"><span class="xs-fact-label">${esc(k)}</span><span class="xs-fact-value">${esc(v)}</span>${age ? `<span class="xs-fact-age">${esc(age)}</span>` : ''}</div>`)
         .join('');
 
     const bySection = Object.fromEntries(SECTIONS.map((s) => [s.key, []]));
@@ -453,38 +693,47 @@ function renderReport(data) {
         bySection[k].push(f);
     }
 
-    document.getElementById('jump-bar').innerHTML = SECTIONS.map((s) => `
-        <a href="#sec-${s.key}" class="xs-jump-link">
-            <i class="${s.icon}"></i> ${esc(s.title)} <span class="xs-count">${bySection[s.key].length}</span>
-        </a>
-    `).join('');
+    renderSidebar(bySection);
 
     const root = document.getElementById('sections-root');
     root.innerHTML = SECTIONS.map((s) => {
         const items = bySection[s.key];
+        const secDet = items.filter((i) => i.severity === 'detection').length;
+        const secWarn = items.filter((i) => i.severity === 'warning').length;
         const isCollapsed = collapsedSections.has(s.key);
-        const rows = items.length
-            ? items.map((f) => {
-                const extras = buildSmartPills(s.key, f);
-                const hasVt = Boolean(extractSha256(f));
-                const isExec = isExecutedFinding(f);
-                const tagHtml = buildFindingTag(f);
-                const sevLabel = f.severity === 'detection' ? 'Detection' : f.severity === 'warning' ? 'Warning' : 'Info';
-                const searchBlob = `${f.title || ''} ${f.detail || ''} ${f.sha256 || ''} ${f.deviceId || ''} ${f.docSlug || ''}`.toLowerCase();
+
+        let bodyHtml = `<li class="xs-empty"><i class="fas fa-circle-check"></i> Nothing found in this category</li>`;
+        if (items.length) {
+            const groups = groupFindingsByTitle(items);
+            bodyHtml = groups.map((g) => {
+                if (g.items.length === 1) {
+                    return renderFindingRow(s.key, g.items[0]);
+                }
+                const gKey = `${s.key}::${g.title}`;
+                const gSev = highestSeverity(g.items);
+                const gSevLabel = gSev === 'detection' ? 'Detection' : gSev === 'warning' ? 'Warning' : 'Information';
+                const defaultOpen = g.items.length <= 4 || gSev === 'detection';
+                const isOpen = groupOpenState.has(gKey) ? groupOpenState.get(gKey) : defaultOpen;
                 return `
-                    <li class="xs-item xs-item-${esc(f.severity)}" data-severity="${esc(f.severity)}" data-has-vt="${hasVt ? '1' : '0'}" data-executed="${isExec ? '1' : '0'}" data-search="${esc(searchBlob)}">
-                        <div class="xs-item-main">
-                            <div class="xs-item-name"><span>${esc(f.title)}</span>${tagHtml}</div>
-                            <div class="xs-item-detail">${esc(f.detail)}</div>
-                            ${extras.length ? `<div class="xs-item-extras">${extras.join('')}</div>` : ''}
-                        </div>
-                        <div class="xs-item-time"><i class="fas fa-clock"></i> <span>${esc(f.eventTime || '')}</span></div>
-                        <a class="xs-doc" href="docs.html#${esc(f.docSlug || 'general')}" title="Read Detection Docs"><i class="fas fa-circle-question"></i><span>What it means</span></a>
-                        <span class="xs-status xs-status-${esc(f.severity)}">${sevLabel}</span>
+                    <li class="xs-group xs-group-${gSev} ${isOpen ? '' : 'is-collapsed'}" data-group-key="${esc(gKey)}">
+                        <button type="button" class="xs-group-head" aria-expanded="${isOpen ? 'true' : 'false'}">
+                            <i class="fas fa-chevron-down xs-group-chevron"></i>
+                            <span class="xs-group-title">${esc(g.title)}</span>
+                            <span class="xs-group-count">(${g.items.length})</span>
+                            <span class="xs-group-right">
+                                <span class="xs-status xs-status-${gSev}">${gSevLabel}</span>
+                            </span>
+                        </button>
+                        <ul class="xs-group-list">
+                            ${g.items.map((item) => renderFindingRow(s.key, item)).join('')}
+                        </ul>
                     </li>
                 `;
-            }).join('')
-            : `<li class="xs-empty"><i class="fas fa-circle-check"></i> Nothing found in this category</li>`;
+            }).join('');
+        }
+
+        const detBadge = secDet > 0 ? `<span class="xs-sec-badge xs-sec-badge-det">${secDet} ${secDet === 1 ? 'detection' : 'detections'}</span>` : '';
+        const warnBadge = secWarn > 0 ? `<span class="xs-sec-badge xs-sec-badge-warn">${secWarn} ${secWarn === 1 ? 'warning' : 'warnings'}</span>` : '';
 
         return `
             <section class="xs-section ${s.primary ? 'xs-section-primary' : ''} ${isCollapsed ? 'xs-collapsed' : ''}" id="sec-${s.key}" data-sec-key="${s.key}">
@@ -492,10 +741,11 @@ function renderReport(data) {
                     <i class="${s.icon} xs-section-icon"></i>
                     <h2>${esc(s.title)}</h2>
                     <span class="xs-count">${items.length}</span>
+                    ${detBadge}${warnBadge}
                     <span class="xs-section-note">${esc(s.note)}</span>
                     <i class="fas fa-chevron-down xs-chevron"></i>
                 </button>
-                <ul class="xs-list">${rows}</ul>
+                <ul class="xs-list">${bodyHtml}</ul>
             </section>
         `;
     }).join('');
@@ -511,7 +761,7 @@ function renderReport(data) {
     updateToggleAllBtn();
 }
 
-// Delegated click handlers on #sections-root (no re-binding leaks & persists across updates)
+// Delegated interactions inside #sections-root
 document.getElementById('sections-root').addEventListener('click', (e) => {
     const copyBtn = e.target.closest('button[data-copy]');
     if (copyBtn) {
@@ -521,6 +771,16 @@ document.getElementById('sections-root').addEventListener('click', (e) => {
         const origHtml = copyBtn.innerHTML;
         copyBtn.innerHTML = `<i class="fas fa-check text-accent"></i> ${esc(label)}`;
         setTimeout(() => (copyBtn.innerHTML = origHtml), 1600);
+        return;
+    }
+
+    const groupHead = e.target.closest('.xs-group-head');
+    if (groupHead) {
+        const grp = groupHead.closest('.xs-group');
+        const gKey = grp.dataset.groupKey;
+        const nowCollapsed = grp.classList.toggle('is-collapsed');
+        groupHead.setAttribute('aria-expanded', nowCollapsed ? 'false' : 'true');
+        groupOpenState.set(gKey, !nowCollapsed);
         return;
     }
 
@@ -536,12 +796,36 @@ document.getElementById('sections-root').addEventListener('click', (e) => {
     }
 });
 
+// Sidebar click highlight & smooth jump
+document.querySelector('.sr-sidebar').addEventListener('click', (e) => {
+    const link = e.target.closest('.sr-nav-item[data-spy-target]');
+    if (!link) return;
+    document.querySelectorAll('.sr-nav-item[data-spy-target]').forEach((a) => a.classList.remove('active'));
+    link.classList.add('active');
+});
+
+// Scroll spy for sticky left sidebar
+window.addEventListener('scroll', () => {
+    const targets = ['summary', ...SECTIONS.map((s) => `sec-${s.key}`)];
+    let activeId = 'summary';
+    const offset = 150;
+    for (const id of targets) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= offset) {
+            activeId = id;
+        }
+    }
+    document.querySelectorAll('.sr-nav-item[data-spy-target]').forEach((a) => {
+        a.classList.toggle('active', a.dataset.spyTarget === activeId);
+    });
+}, { passive: true });
+
 function updateToggleAllBtn() {
     const btn = document.getElementById('btn-toggle-all');
     const allCollapsed = collapsedSections.size >= SECTIONS.length;
     btn.innerHTML = allCollapsed
-        ? '<i class="fas fa-expand"></i> Expand All'
-        : '<i class="fas fa-compress"></i> Collapse All';
+        ? '<i class="fas fa-chevron-right"></i> Expand all'
+        : '<i class="fas fa-chevron-down"></i> Collapse all';
 }
 
 document.getElementById('btn-toggle-all').addEventListener('click', () => {
@@ -559,32 +843,85 @@ document.getElementById('btn-toggle-all').addEventListener('click', () => {
             if (head) head.setAttribute('aria-expanded', 'false');
         }
     });
+    document.querySelectorAll('#sections-root .xs-group').forEach((grp) => {
+        const gKey = grp.dataset.groupKey;
+        const head = grp.querySelector('.xs-group-head');
+        grp.classList.toggle('is-collapsed', !expand);
+        if (head) head.setAttribute('aria-expanded', expand ? 'true' : 'false');
+        groupOpenState.set(gKey, expand);
+    });
     updateToggleAllBtn();
 });
 
+function matchesDateFilter(tsRaw) {
+    if (!filterDateDD && !filterDateMM && !filterDateYYYY) return true;
+    const m = String(tsRaw || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return false;
+    if (filterDateYYYY && !m[1].startsWith(filterDateYYYY)) return false;
+    if (filterDateMM && m[2] !== filterDateMM.padStart(2, '0') && !m[2].startsWith(filterDateMM)) return false;
+    if (filterDateDD && m[3] !== filterDateDD.padStart(2, '0') && !m[3].startsWith(filterDateDD)) return false;
+    return true;
+}
+
 function applyFilters() {
+    let visibleCount = 0;
     document.querySelectorAll('#sections-root .xs-item').forEach((item) => {
         const sevMatch = !activeSeverity || item.dataset.severity === activeSeverity;
         const vtMatch = !filterVtOnly || item.dataset.hasVt === '1';
         const execMatch = !filterExecutedOnly || item.dataset.executed === '1';
         const textMatch = !activeQuery || (item.dataset.search || '').includes(activeQuery);
-        item.hidden = !(sevMatch && vtMatch && execMatch && textMatch);
+        const dateMatch = matchesDateFilter(item.dataset.tsRaw);
+        let logonMatch = true;
+        if (filterSinceLogon && currentUserLogonMs !== null) {
+            const ms = Number(item.dataset.tsMs);
+            logonMatch = Boolean(item.dataset.tsMs) && Number.isFinite(ms) && ms >= currentUserLogonMs;
+        }
+        const show = sevMatch && vtMatch && execMatch && textMatch && dateMatch && logonMatch;
+        item.hidden = !show;
+        if (show) visibleCount++;
     });
+
+    // Hide grouped accordions when all their child rows are filtered out
+    document.querySelectorAll('#sections-root .xs-group').forEach((grp) => {
+        const visibleChildren = grp.querySelectorAll('.xs-group-list .xs-item:not([hidden])').length;
+        grp.hidden = visibleChildren === 0;
+        const cntEl = grp.querySelector('.xs-group-count');
+        if (cntEl) cntEl.textContent = `(${visibleChildren})`;
+    });
+
+    document.getElementById('visible-entries-count').textContent = `${visibleCount} ${visibleCount === 1 ? 'entry' : 'entries'}`;
 }
 
-document.querySelectorAll('.xs-filter[data-severity]').forEach((btn) => {
+// Toolbar event listeners
+document.querySelectorAll('.sr-sev-pill[data-severity]').forEach((btn) => {
     btn.addEventListener('click', () => {
         const turningOn = btn.getAttribute('aria-pressed') !== 'true';
-        document.querySelectorAll('.xs-filter[data-severity]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        document.querySelectorAll('.sr-sev-pill[data-severity]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
         btn.setAttribute('aria-pressed', turningOn ? 'true' : 'false');
         activeSeverity = turningOn ? btn.dataset.severity : '';
         applyFilters();
     });
 });
 
+document.getElementById('filter-since-logon').addEventListener('click', (e) => {
+    const btn = e.currentTarget;
+    filterSinceLogon = !filterSinceLogon;
+    btn.classList.toggle('is-active', filterSinceLogon);
+    btn.setAttribute('aria-pressed', filterSinceLogon ? 'true' : 'false');
+    document.getElementById('since-logon-icon').className = filterSinceLogon ? 'fas fa-square-check' : 'far fa-square';
+    applyFilters();
+});
+
+document.getElementById('btn-hide-user').addEventListener('click', () => {
+    hideUsernames = !hideUsernames;
+    localStorage.setItem('sentinel_hide_usernames', hideUsernames ? '1' : '0');
+    syncPrivacyToggle();
+});
+
 document.getElementById('filter-vt').addEventListener('click', (e) => {
     const btn = e.currentTarget;
     filterVtOnly = !filterVtOnly;
+    btn.classList.toggle('is-active', filterVtOnly);
     btn.setAttribute('aria-pressed', filterVtOnly ? 'true' : 'false');
     applyFilters();
 });
@@ -592,6 +929,7 @@ document.getElementById('filter-vt').addEventListener('click', (e) => {
 document.getElementById('filter-executed').addEventListener('click', (e) => {
     const btn = e.currentTarget;
     filterExecutedOnly = !filterExecutedOnly;
+    btn.classList.toggle('is-active', filterExecutedOnly);
     btn.setAttribute('aria-pressed', filterExecutedOnly ? 'true' : 'false');
     applyFilters();
 });
@@ -601,12 +939,51 @@ document.getElementById('finding-search').addEventListener('input', (e) => {
     applyFilters();
 });
 
+function syncDateInputs() {
+    filterDateDD = document.getElementById('date-dd').value.replace(/\D/g, '');
+    filterDateMM = document.getElementById('date-mm').value.replace(/\D/g, '');
+    filterDateYYYY = document.getElementById('date-yyyy').value.replace(/\D/g, '');
+    document.getElementById('btn-date-clear').hidden = !(filterDateDD || filterDateMM || filterDateYYYY);
+    applyFilters();
+}
+['date-dd', 'date-mm', 'date-yyyy'].forEach((id, idx, arr) => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', () => {
+        el.value = el.value.replace(/\D/g, '');
+        if (el.value.length === el.maxLength && idx < arr.length - 1) {
+            document.getElementById(arr[idx + 1]).focus();
+        }
+        syncDateInputs();
+    });
+});
+document.getElementById('btn-date-clear').addEventListener('click', () => {
+    document.getElementById('date-dd').value = '';
+    document.getElementById('date-mm').value = '';
+    document.getElementById('date-yyyy').value = '';
+    syncDateInputs();
+});
+
+document.getElementById('btn-stop-scan').addEventListener('click', async () => {
+    if (!currentSessionId || currentIsDemo) return;
+    if (!confirm('Stop this live scan? The scanner client will halt and close cleanly.')) return;
+    const btn = document.getElementById('btn-stop-scan');
+    btn.disabled = true;
+    try {
+        await window.SentinelApi.cancelScan(currentSessionId);
+        window.SentinelUI.toast('Stop signal sent to scanner');
+        loadScan();
+    } catch (err) {
+        window.SentinelUI.toast(`Stop failed: ${err.message}`, true);
+        btn.disabled = false;
+    }
+});
+
 document.getElementById('btn-copy-link').addEventListener('click', async () => {
     const ok = await window.SentinelUI.copy(window.location.href, 'Share link copied!');
     if (!ok) return;
     const btn = document.getElementById('btn-copy-link');
     btn.innerHTML = '<i class="fas fa-check text-accent"></i> Copied!';
-    setTimeout(() => (btn.innerHTML = '<i class="fas fa-link"></i> Copy Share Link'), 1800);
+    setTimeout(() => (btn.innerHTML = '<i class="fas fa-link"></i> Copy Link'), 1800);
 });
 
 function triggerBlobDownload(filename, content, mimeType) {
@@ -669,7 +1046,7 @@ async function downloadReport(format) {
             window.SentinelUI.toast(`Downloaded ${filename}`);
             return;
         } catch {
-            // Graceful client-side fallback if worker export endpoint is temporarily unavailable
+            // Client-side fallback
         }
     }
 
@@ -716,7 +1093,8 @@ async function loadScan() {
             }
         };
 
-        if (data.session && data.session.status !== 'completed' && data.session.status !== 'expired') {
+        const st = data.session?.status;
+        if (st && st !== 'completed' && st !== 'expired' && st !== 'cancelled') {
             pollTimer = setTimeout(loadScan, 2500);
         }
     } catch (err) {

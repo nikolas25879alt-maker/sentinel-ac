@@ -41,7 +41,7 @@
         <div>
             <div class="xs-title">
                 <h1>Changelogs</h1>
-                <span class="chip chip-accent">Current Version: 4.2.0</span>
+                <span class="chip chip-accent">Current Version: 4.3.0</span>
             </div>
             <p class="xs-sub">Stay updated with the latest forensic detections, backend upgrades, and scanner improvements.</p>
         </div>
@@ -65,9 +65,25 @@
 <script>
 const RELEASES = [
     {
-        version: '4.2.0',
+        version: '4.3.0',
         date: 'December 21, 2026',
         latest: true,
+        features: [
+            'Ported clean obsidian/emerald particle & crosshair loader aesthetic into SentinelAC.exe with 3-step Scroll-to-Accept EULA → Zero-checkbox PIN → Neutral 10s auto-close flow',
+            '12-Stage structured live progress streaming + remote Stop Scan cancellation (POST /api/scans/:id/cancel)',
+            'Overhauled scan.html with sticky top LIVE progress bar (Stage X of 12 + Stop Scan), 2-column sticky left forensic sidebar with live counts, and relative timestamp ages on Verdict facts',
+            'Added grouped collapsible finding accordions (auto-grouping repeated titles cleanly), Since Logon filter, DD/MM/YYYY date filter, and Username Hidden privacy blur switch for screenshots & streams',
+        ],
+        improvements: [
+            'Preserves section & sub-group expand/collapse state, active filters, and Username Hidden privacy toggle across flicker-free live polling',
+            'Compact right-aligned finding action rows (timestamp, ? Detection Docs link, VirusTotal pill, Discord/Steam/R6/Device Hunt pills, and severity badge)',
+            'Responsive mobile layout with clean sidebar collapse and zero broken FontAwesome 6.5.2 Free icons',
+        ],
+    },
+    {
+        version: '4.2.0',
+        date: 'December 21, 2026',
+        latest: false,
         features: [
             'Enabled SeDebugPrivilege at scan start so memory scanning succeeds on protected Windows services (DPS, PcaSvc, SysMain, DiagTrack, Dnscache, MpsSvc, DusmSvc) + expanded MEM_PRIVATE | MEM_MAPPED scanning to unsigned live processes',
             'Added multi-threaded DeepExecutableScanner.cs sweeping up to 8,000 candidate binaries & scripts across Downloads, Desktop, Documents, Temp, AppData, game folders, and secondary drives',

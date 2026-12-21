@@ -31,9 +31,10 @@ CREATE TABLE IF NOT EXISTS sessions (
     scan_mode TEXT NOT NULL DEFAULT 'deep',
     player_tag TEXT DEFAULT '',
     created_by TEXT DEFAULT 'Admin',
-    status TEXT NOT NULL DEFAULT 'waiting', -- waiting | active | scanning | completed | expired
+    status TEXT NOT NULL DEFAULT 'waiting', -- waiting | active | scanning | completed | expired | cancelled
     progress_percent INTEGER NOT NULL DEFAULT 0,
     progress_status TEXT NOT NULL DEFAULT 'Waiting for player to enter PIN',
+    stage_label TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL,
     expires_at TEXT NOT NULL,
     activated_at TEXT,

@@ -175,6 +175,14 @@ window.SENTINEL_DEMO_SCAN = {
     {
       section: 'indications',
       severity: 'warning',
+      title: 'Executed .bat / .cmd Script',
+      detail: 'C:\\Users\\Sam\\Downloads\\clean_traces.cmd',
+      docSlug: 'bat-cmd-executed',
+      eventTime: '2026-12-20 19:35:08',
+    },
+    {
+      section: 'indications',
+      severity: 'warning',
       title: 'Core Isolation (HVCI) Disabled',
       detail: 'Memory integrity is turned off',
       docSlug: 'core-isolation',
@@ -221,7 +229,16 @@ window.SENTINEL_DEMO_SCAN = {
       detail: 'C:\\Users\\Sam\\AppData\\Local\\Temp\\ext_helper.exe (Executed via BAM)',
       docSlug: 'unsigned-executed-file',
       sha256: 'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3',
-      eventTime: '2026-12-21 18:22:09',
+      eventTime: '2026-12-20 18:22:09',
+    },
+    {
+      section: 'suspicious',
+      severity: 'warning',
+      title: 'Unsigned Executed File',
+      detail: 'C:\\Users\\Sam\\Downloads\\overlay_stub.exe (Executed via PCA)',
+      docSlug: 'unsigned-executed-file',
+      sha256: 'b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9',
+      eventTime: '2026-12-20 18:23:18',
     },
     {
       section: 'suspicious',
@@ -229,7 +246,7 @@ window.SENTINEL_DEMO_SCAN = {
       title: 'Executed File Deleted Off PC',
       detail: 'Deleted Off PC (BAM): C:\\Users\\Sam\\Downloads\\temp_mapper.exe',
       docSlug: 'executed-file-deleted',
-      eventTime: '2026-12-21 18:20:44',
+      eventTime: '2026-12-20 18:20:44',
     },
     {
       section: 'suspicious',

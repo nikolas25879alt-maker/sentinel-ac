@@ -61,6 +61,7 @@ export interface VerifyPinRequest {
 export interface ProgressUpdateRequest {
   percent: number;
   status: string;
+  stage?: string;
   findings?: IncomingFinding[];
 }
 

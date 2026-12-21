@@ -1,5 +1,5 @@
 // worker/src/index.ts
-// SentinelAC Cloudflare Workers Pure REST API v4.0.0
+// SentinelAC Cloudflare Workers Pure REST API v4.1.0
 // Admin Token Auth only (zero Discord OAuth, zero Discord webhooks)
 
 import {
@@ -27,7 +27,7 @@ import type {
   VerifyPinRequest,
 } from './types';
 
-const API_VERSION = '4.0.0';
+const API_VERSION = '4.1.0';
 const PIN_RATE_LIMIT_MAX_FAILS = 10;
 const PIN_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 
@@ -781,6 +781,7 @@ export default {
         const { results } = await env.DB.prepare(
           `SELECT id, pin_display AS pin, game, scan_mode AS scanMode, player_tag AS playerTag,
                   status, progress_percent AS progressPercent, progress_status AS progressStatus,
+                  COALESCE(NULLIF(stage_label, ''), progress_status) AS stageLabel,
                   created_at AS createdAt, expires_at AS expiresAt, completed_at AS completedAt
            FROM sessions ORDER BY created_at DESC LIMIT 50`
         ).all();
@@ -871,7 +872,9 @@ export default {
         await env.DB.prepare(
           `UPDATE sessions
            SET status = 'active', upload_token_hash = ?, activated_at = ?,
-               progress_percent = 5, progress_status = 'PIN verified — initializing forensic scanner'
+               progress_percent = 5,
+               progress_status = 'PIN verified — initializing forensic scanner',
+               stage_label = 'PIN verified — initializing forensic scanner'
            WHERE id = ?`
         )
           .bind(uploadTokenHash, nowIso, session.id)
@@ -899,35 +902,115 @@ export default {
         );
       }
 
-      // ── Live Progress Stream (Deduplicated + Gzip-Capable) ──────────────────
+      // ── Cancel Live Scan (Staff Stop Scan) ──────────────────────────────────
+      const cancelMatch = path.match(/^\/api\/scans\/([a-f0-9]{8,32})\/cancel$/i);
+      if (cancelMatch && method === 'POST') {
+        if (!(await isAdmin(request, env))) return jsonResponse({ error: 'Invalid Admin Token.' }, 401, env, request);
+        const sessionId = cancelMatch[1];
+
+        const existing = await env.DB.prepare(`SELECT id, status, game, player_tag FROM sessions WHERE id = ?`)
+          .bind(sessionId)
+          .first<{ id: string; status: string; game: string; player_tag: string }>();
+
+        if (!existing) {
+          return jsonResponse({ error: 'Scan session not found.' }, 404, env, request);
+        }
+        if (existing.status === 'completed') {
+          return jsonResponse({ error: 'Scan is already completed.' }, 409, env, request);
+        }
+
+        const nowIso = new Date().toISOString();
+        await env.DB.prepare(
+          `UPDATE sessions
+           SET status = 'cancelled',
+               progress_status = 'Cancelled by staff',
+               stage_label = 'Cancelled by staff',
+               completed_at = COALESCE(completed_at, ?)
+           WHERE id = ?`
+        )
+          .bind(nowIso, sessionId)
+          .run();
+
+        await writeAudit(
+          env,
+          'cancel_scan',
+          sessionId,
+          `Cancelled by staff (${existing.game}${existing.player_tag ? ` / ${existing.player_tag}` : ''})`
+        );
+
+        return jsonResponse({ ok: true, sessionId, status: 'cancelled' }, 200, env, request);
+      }
+
+      // ── Live Progress Stream (Deduplicated + Gzip-Capable + Cancel Check) ───
       const progressMatch = path.match(/^\/api\/scans\/([a-f0-9]{8,32})\/progress$/i);
       if (progressMatch && method === 'POST') {
         const sessionId = progressMatch[1];
         const auth = await requireUploadToken(request, env, sessionId);
-        if (!auth.ok) return jsonResponse({ error: 'Invalid upload token.' }, 401, env, request);
+        if (!auth.ok || !auth.session) return jsonResponse({ error: 'Invalid upload token.' }, 401, env, request);
+
+        if (auth.session.status === 'cancelled') {
+          const currentPercent = Math.max(0, Math.min(100, Number(auth.session.progress_percent ?? 0)));
+          const currentStatus = String(auth.session.progress_status || 'Cancelled by staff');
+          const currentStage = String(auth.session.stage_label || currentStatus);
+          return jsonResponse(
+            {
+              ok: true,
+              sessionId,
+              percent: currentPercent,
+              status: currentStatus,
+              stage: currentStage,
+              ingested: 0,
+              cancelled: true,
+            },
+            200,
+            env,
+            request
+          );
+        }
 
         const parsed = await readJsonBody<ProgressUpdateRequest>(request, 4 * 1024 * 1024);
         if (!parsed.ok) return jsonResponse({ error: parsed.error }, parsed.status, env, request);
         const body = parsed.data;
 
         const percent = Math.max(0, Math.min(99, Math.round(Number(body.percent) || 0)));
-        const statusText = String(body.status || 'Scanning...').slice(0, 180);
+        const stageLabel = String(body.stage || body.status || 'Scanning...').trim().slice(0, 180) || 'Scanning...';
+        const statusText = String(body.status || body.stage || 'Scanning...').trim().slice(0, 180) || 'Scanning...';
         const nowIso = new Date().toISOString();
 
         await env.DB.prepare(
-          `UPDATE sessions SET status = 'scanning', progress_percent = ?, progress_status = ? WHERE id = ?`
+          `UPDATE sessions
+           SET status = 'scanning', progress_percent = ?, progress_status = ?, stage_label = ?
+           WHERE id = ? AND status != 'cancelled'`
         )
-          .bind(percent, statusText, sessionId)
+          .bind(percent, statusText, stageLabel, sessionId)
           .run();
 
+        const postUpdate = await env.DB.prepare(`SELECT status FROM sessions WHERE id = ?`)
+          .bind(sessionId)
+          .first<{ status: string }>();
+        const isCancelled = postUpdate?.status === 'cancelled';
+
         let ingested = 0;
-        if (Array.isArray(body.findings) && body.findings.length > 0) {
+        if (!isCancelled && Array.isArray(body.findings) && body.findings.length > 0) {
           const normalized = normalizeAndDedupeFindings(body.findings, 250);
           await upsertFindingsBatch(env, sessionId, normalized, nowIso);
           ingested = normalized.length;
         }
 
-        return jsonResponse({ ok: true, sessionId, percent, status: statusText, ingested }, 200, env, request);
+        return jsonResponse(
+          {
+            ok: true,
+            sessionId,
+            percent,
+            status: isCancelled ? 'Cancelled by staff' : statusText,
+            stage: isCancelled ? 'Cancelled by staff' : stageLabel,
+            ingested,
+            cancelled: isCancelled,
+          },
+          200,
+          env,
+          request
+        );
       }
 
       // ── Complete Scan Upload (Deduplicated + Gzip-Capable) ──────────────────
@@ -936,6 +1019,9 @@ export default {
         const sessionId = completeMatch[1];
         const auth = await requireUploadToken(request, env, sessionId);
         if (!auth.ok || !auth.session) return jsonResponse({ error: 'Invalid upload token.' }, 401, env, request);
+        if (auth.session.status === 'cancelled') {
+          return jsonResponse({ ok: false, cancelled: true, error: 'Scan was cancelled by staff.' }, 409, env, request);
+        }
 
         const parsed = await readJsonBody<CompleteScanRequest>(request, 10 * 1024 * 1024);
         if (!parsed.ok) return jsonResponse({ error: parsed.error }, parsed.status, env, request);
@@ -1038,7 +1124,7 @@ export default {
           env.DB.prepare(
             `UPDATE sessions
              SET status = 'completed', progress_percent = 100,
-                 progress_status = 'Scan complete', completed_at = ?
+                 progress_status = 'Scan complete', stage_label = 'Scan complete', completed_at = ?
              WHERE id = ?`
           ).bind(nowIso, sessionId),
         ]);
@@ -1067,6 +1153,7 @@ export default {
           env.DB.prepare(
             `SELECT id, game, scan_mode AS scanMode, player_tag AS playerTag, status,
                     progress_percent AS progressPercent, progress_status AS progressStatus,
+                    COALESCE(NULLIF(stage_label, ''), progress_status) AS stageLabel,
                     created_at AS createdAt, completed_at AS completedAt
              FROM sessions WHERE id = ?`
           )
@@ -1139,6 +1226,7 @@ export default {
           env.DB.prepare(
             `SELECT id, game, scan_mode AS scanMode, player_tag AS playerTag, status,
                     progress_percent AS progressPercent, progress_status AS progressStatus,
+                    COALESCE(NULLIF(stage_label, ''), progress_status) AS stageLabel,
                     created_at AS createdAt, completed_at AS completedAt
              FROM sessions WHERE id = ?`
           )

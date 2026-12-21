@@ -320,17 +320,22 @@ function renderSessions(sessions) {
     sBody.innerHTML = sessions.map((s) => {
         const isLive = s.status === 'scanning' || s.status === 'active';
         const pct = Math.max(0, Math.min(100, Number(s.progressPercent) || 0));
-        const chipClass = s.status === 'completed' ? 'chip-accent' : isLive ? 'chip-info' : s.status === 'expired' ? 'chip-danger' : 'chip-warn';
+        const chipClass = s.status === 'completed' ? 'chip-accent' : isLive ? 'chip-info' : (s.status === 'expired' || s.status === 'cancelled') ? 'chip-danger' : 'chip-warn';
+        const stageText = s.stageLabel || s.progressStatus || '';
         const progressHtml = isLive
-            ? `<div style="min-width: 140px;">
+            ? `<div style="min-width: 150px;">
                  <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;">
                    <span class="text-info">${esc(s.status)}</span>
                    <span class="mono white">${pct}%</span>
                  </div>
                  <div class="progress-track" style="margin-top:0;"><div class="progress-fill" style="width:${pct}%"></div></div>
-                 <div class="text-muted" style="font-size:10px;margin-top:3px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(s.progressStatus || '')}">${esc(s.progressStatus || '')}</div>
+                 <div class="text-muted" style="font-size:10px;margin-top:3px;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(stageText)}">${esc(stageText)}</div>
                </div>`
             : `<span class="chip ${chipClass}">${esc(s.status)}</span>`;
+
+        const stopBtn = isLive
+            ? `<button type="button" class="btn btn-xs btn-danger" data-stop-session="${esc(s.id)}" title="Stop live scan"><i class="fas fa-stop"></i></button>`
+            : '';
 
         return `
             <tr>
@@ -341,6 +346,7 @@ function renderSessions(sessions) {
                 <td>
                     <div class="table-actions">
                         <a class="btn btn-xs" href="scan.html?id=${encodeURIComponent(s.id)}"><i class="fas fa-eye"></i> Open</a>
+                        ${stopBtn}
                         <button type="button" class="btn btn-xs btn-danger" data-revoke-session="${esc(s.id)}" title="Revoke / Delete Session"><i class="fas fa-trash"></i></button>
                     </div>
                 </td>
@@ -459,6 +465,22 @@ async function refreshAll() {
 
 // Delegated actions for Sessions & Rules
 document.getElementById('sessions-body').addEventListener('click', async (e) => {
+    const stopBtn = e.target.closest('button[data-stop-session]');
+    if (stopBtn) {
+        const sid = stopBtn.dataset.stopSession;
+        if (!confirm(`Stop live scan ${sid}?`)) return;
+        stopBtn.disabled = true;
+        try {
+            await window.SentinelApi.cancelScan(sid);
+            window.SentinelUI.toast(`Stop signal sent to ${sid}`);
+            await refreshSessionsOnly();
+        } catch (err) {
+            window.SentinelUI.toast(`Stop failed: ${err.message}`, true);
+            stopBtn.disabled = false;
+        }
+        return;
+    }
+
     const btn = e.target.closest('button[data-revoke-session]');
     if (!btn) return;
     const sid = btn.dataset.revokeSession;
