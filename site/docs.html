@@ -183,6 +183,13 @@ const DOCS = [
         body: 'Lists local platform accounts discovered on the machine to help staff catch ban evasion. R6 entries link directly to Stats.cc.'
     },
     {
+        slug: 'yara-pe',
+        title: 'YARA / Disguised PE / Packed Binary / Autoclicker Heuristic',
+        severity: 'detection',
+        artifact: 'PE Headers, Section Entropy, .NET Obfuscator Markers, Win32 Input APIs',
+        body: 'Flags Windows executables disguised under fake/missing extensions (pe_with_not_pe.yar), unsigned VMProtect/Themida/UPX/ConfuserEx packed binaries (obf.yar), and autoclickers combining Win32 input APIs with CPS/jitter strings (clicker.yar). Every flagged file includes its SHA-256 hash with a direct VirusTotal lookup button.'
+    },
+    {
         slug: 'system-info',
         title: 'System Information & Baseline Timestamps',
         severity: 'info',

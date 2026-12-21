@@ -226,8 +226,10 @@ function renderReport(data) {
         const rows = items.length
             ? items.map((f) => {
                 const extras = [];
-                if (f.sha256) {
-                    extras.push(`<a class="xs-extra-link" href="https://www.virustotal.com/gui/file/${encodeURIComponent(f.sha256)}" target="_blank" rel="noopener"><i class="fas fa-shield-virus"></i> VirusTotal</a>`);
+                if (f.sha256 && /^[a-f0-9]{64}$/i.test(f.sha256)) {
+                    const shortSha = f.sha256.slice(0, 14) + '…';
+                    extras.push(`<a class="btn btn-sm" style="padding:2px 9px;font-size:11px;border-color:rgba(71,166,245,0.45);color:var(--info);" href="https://www.virustotal.com/gui/file/${encodeURIComponent(f.sha256)}" target="_blank" rel="noopener"><i class="fas fa-shield-virus"></i> VirusTotal (${esc(shortSha)})</a>`);
+                    extras.push(`<button type="button" class="xs-extra-link" onclick="navigator.clipboard.writeText('${esc(f.sha256)}');this.textContent='Copied SHA-256!'"><i class="fas fa-copy"></i> Copy SHA-256</button>`);
                 }
                 if (f.deviceId) {
                     extras.push(`<a class="xs-extra-link" href="https://devicehunt.com/search/type/usb/vendor/${encodeURIComponent(f.deviceId)}" target="_blank" rel="noopener"><i class="fas fa-microchip"></i> Device Hunt</a>`);

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a0c0b">
+    <meta name="color-scheme" content="dark">
+    <title>Admin Panel | SentinelAC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="css/core.css">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="nav-brand">
+        <span class="brand-mark"><i class="fas fa-shield-halved"></i></span>
+        <span>sentinel<span class="white">.ac</span></span>
+    </a>
+    <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="scan.html?demo=1">Example Scan</a>
+        <a href="docs.html">Detection Docs</a>
+        <a href="tools.html">Free Tools</a>
+        <a href="changelogs.html">Changelogs</a>
+        <a href="admin.html" class="active">Admin Panel</a>
+        <div class="nav-buttons">
+            <a href="dashboard.html" class="btn btn-primary btn-sm"><i class="fas fa-terminal"></i> Dashboard</a>
+        </div>
+    </div>
+</nav>
+
+<main class="lp-main">
+    <div class="xs-head">
+        <div>
+            <div class="xs-title">
+                <h1><i class="fas fa-crown text-accent"></i> Admin Panel</h1>
+                <span class="chip chip-accent" id="admin-status">Loading...</span>
+            </div>
+            <p class="xs-sub">Manage Discord staff roles, bulk-import string/YARA detection rules, delete scans, and inspect audit logs.</p>
+        </div>
+        <div class="xs-actions">
+            <button type="button" class="btn btn-sm" id="btn-refresh-admin"><i class="fas fa-rotate"></i> Refresh</button>
+        </div>
+    </div>
+
+    <div class="xs-banner" id="admin-error" hidden>
+        <i class="fas fa-lock"></i>
+        <div id="admin-error-text"></div>
+    </div>
+
+    <section class="xs-verdict" style="margin-bottom: 24px;">
+        <div class="xs-verdict-grid">
+            <div class="xs-tile">
+                <span class="xs-tile-label">Discord Users</span>
+                <span class="xs-tile-value" id="kpi-users">0</span>
+                <span class="xs-tile-hint"><span id="kpi-staff">0</span> active staff/admin</span>
+            </div>
+            <div class="xs-tile">
+                <span class="xs-tile-label">Total Scans</span>
+                <span class="xs-tile-value" id="kpi-scans">0</span>
+                <span class="xs-tile-hint"><span id="kpi-flagged">0</span> flagged</span>
+            </div>
+            <div class="xs-tile xs-tile-detection">
+                <span class="xs-tile-label"><span class="xs-dot"></span> Detections Caught</span>
+                <span class="xs-tile-value" id="kpi-detections">0</span>
+                <span class="xs-tile-hint">Confirmed evidence</span>
+            </div>
+            <div class="xs-tile">
+                <span class="xs-tile-label">Cloud Custom Rules</span>
+                <span class="xs-tile-value" id="kpi-rules">0</span>
+                <span class="xs-tile-hint">+ 1,100+ built-in EXE rules</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="card-grid-2">
+        <!-- Discord Users & Role Management -->
+        <section class="panel">
+            <div class="panel-head">
+                <h2><i class="fab fa-discord text-accent"></i> Discord Users &amp; Staff Roles</h2>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>User</th><th>Discord ID</th><th>Role</th><th>Actions</th></tr></thead>
+                    <tbody id="users-body"><tr><td colspan="4" class="text-muted">No Discord users have logged in yet.</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Discord OAuth2 Setup Card -->
+        <section class="panel">
+            <div class="panel-head">
+                <h2><i class="fas fa-gears text-accent"></i> Discord OAuth2 Setup</h2>
+                <span class="chip" id="oauth-chip">Checking...</span>
+            </div>
+            <div class="panel-body">
+                <p class="text-secondary" style="font-size:13px;margin-bottom:12px;">
+                    To enable one-click <strong>Login with Discord</strong>, create an app at
+                    <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">Discord Developer Portal</a>
+                    and add this exact OAuth2 Redirect URI:
+                </p>
+                <pre style="font-size:12px;margin-bottom:12px;"><code id="oauth-redirect-uri">https://sentinel-ac-api.nikolas25879alt.workers.dev/api/auth/discord/callback</code></pre>
+                <p class="text-secondary" style="font-size:12px;margin-bottom:8px;">Then set these 2 Wrangler secrets inside <code>worker/</code>:</p>
+                <pre style="font-size:11px;"><code>npx wrangler secret put DISCORD_CLIENT_ID
+npx wrangler secret put DISCORD_CLIENT_SECRET</code></pre>
+                <p class="text-muted" style="font-size:11px;margin-top:8px;">The very first Discord user who logs in is automatically promoted to <strong>Admin</strong>.</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Bulk Rule Importer -->
+    <section class="panel" id="bulk-rules">
+        <div class="panel-head">
+            <h2><i class="fas fa-file-import text-accent"></i> Bulk Rule Importer (Name:::Pattern)</h2>
+        </div>
+        <div class="panel-body">
+            <div class="card-grid-3" style="margin-bottom:12px;">
+                <div class="field" style="margin:0;">
+                    <label>Rule Type</label>
+                    <select class="select" id="bulk-type">
+                        <option value="string">Memory String (Name:::Pattern)</option>
+                        <option value="amcache_hash">Amcache SHA-1 Hashes</option>
+                        <option value="mft">Filename / Path Rules</option>
+                        <option value="yara">YARA / Pattern Rules</option>
+                    </select>
+                </div>
+                <div class="field" style="margin:0;">
+                    <label>Target Process</label>
+                    <select class="select" id="bulk-target">
+                        <option value="DPS">DPS</option>
+                        <option value="PcaSvc">PcaSvc</option>
+                        <option value="explorer">explorer.exe</option>
+                        <option value="SysMain">SysMain</option>
+                        <option value="FiveM">FiveM.exe</option>
+                        <option value="javaw">javaw.exe (Minecraft)</option>
+                        <option value="RobloxPlayerBeta">RobloxPlayerBeta.exe</option>
+                        <option value="any">Any / Global</option>
+                    </select>
+                </div>
+                <div class="field" style="margin:0;">
+                    <label>Severity</label>
+                    <select class="select" id="bulk-sev">
+                        <option value="detection">Detection (High)</option>
+                        <option value="warning">Warning (Medium)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="field">
+                <label>Paste Rules (one per line, format: <code>Cheat Name:::pattern</code>)</label>
+                <textarea class="textarea" id="bulk-lines" style="min-height:130px;" placeholder="Gosth Loader:::!2023/01/22:01:40:53!0!&#10;Susano DLL:::yachtquilleggplant.dll"></textarea>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-bulk-import"><i class="fas fa-upload"></i> Import Rules To Cloudflare D1</button>
+            <span id="bulk-status" class="text-muted" style="font-size:12px;margin-left:12px;"></span>
+        </div>
+    </section>
+
+    <!-- Scan Moderation & Audit Logs -->
+    <div class="card-grid-2">
+        <section class="panel">
+            <div class="panel-head">
+                <h2><i class="fas fa-trash-can text-accent"></i> Manage Saved Scans</h2>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Session</th><th>Game</th><th>Verdict</th><th></th></tr></thead>
+                    <tbody id="admin-scans-body"><tr><td colspan="4" class="text-muted">Loading...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2><i class="fas fa-clock-rotate-left text-accent"></i> Audit Log</h2>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Detail</th></tr></thead>
+                    <tbody id="audit-body"><tr><td colspan="4" class="text-muted">Loading...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer>
+    <div class="footer-bottom">
+        <span>&copy; 2026 SentinelAC Admin Panel</span>
+        <a href="dashboard.html">Back to Staff Dashboard</a>
+    </div>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script>
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+document.getElementById('oauth-redirect-uri').textContent = `${window.getApiBase()}/api/auth/discord/callback`;
+
+async function loadAdmin() {
+    const status = document.getElementById('admin-status');
+    const errBox = document.getElementById('admin-error');
+    errBox.hidden = true;
+
+    try {
+        const me = await window.SentinelApi.getMe();
+        const oChip = document.getElementById('oauth-chip');
+        oChip.textContent = me.discordOAuthEnabled ? 'Active' : 'Secrets Needed';
+        oChip.className = me.discordOAuthEnabled ? 'chip chip-accent' : 'chip chip-warn';
+
+        if (!me.authenticated || me.user?.role !== 'admin') {
+            status.textContent = 'Admin Auth Required';
+            status.className = 'chip chip-danger';
+            errBox.hidden = false;
+            document.getElementById('admin-error-text').innerHTML =
+                'You must sign in as an <strong>Admin</strong> (via Discord OAuth2 or Master <code>ADMIN_TOKEN</code>) in the <a href="dashboard.html">Staff Dashboard</a> first.';
+            return;
+        }
+
+        const [overview, usersRes, scansRes] = await Promise.all([
+            window.SentinelApi.getAdminOverview(),
+            window.SentinelApi.listUsers(),
+            window.SentinelApi.listScans({ limit: 30 }),
+        ]);
+
+        status.textContent = `Admin: ${me.user.globalName || me.user.username}`;
+        status.className = 'chip chip-accent';
+
+        const st = overview.stats || {};
+        document.getElementById('kpi-users').textContent = st.totalUsers ?? 0;
+        document.getElementById('kpi-staff').textContent = st.activeStaff ?? 0;
+        document.getElementById('kpi-scans').textContent = st.totalScans ?? 0;
+        document.getElementById('kpi-flagged').textContent = st.flaggedScans ?? 0;
+        document.getElementById('kpi-detections').textContent = st.totalDetections ?? 0;
+        document.getElementById('kpi-rules').textContent = st.activeRules ?? 0;
+
+        // Users table
+        const uBody = document.getElementById('users-body');
+        uBody.innerHTML = (usersRes.users || []).length
+            ? usersRes.users.map((u) => `
+                <tr>
+                    <td class="white"><strong>${esc(u.globalName || u.username)}</strong> ${u.banned ? '<span class="chip chip-danger">BANNED</span>' : ''}</td>
+                    <td class="mono" style="font-size:11px;">${esc(u.discordId)}</td>
+                    <td>
+                        <select class="select" style="width:auto;padding:3px 6px;font-size:12px;" onchange="setUserRole('${esc(u.id)}', this.value)">
+                            <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>admin</option>
+                            <option value="staff" ${u.role === 'staff' ? 'selected' : ''}>staff</option>
+                            <option value="viewer" ${u.role === 'viewer' ? 'selected' : ''}>viewer</option>
+                        </select>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm ${u.banned ? '' : 'btn-danger'}" onclick="toggleBan('${esc(u.id)}', ${!u.banned})">
+                            ${u.banned ? 'Unban' : 'Ban'}
+                        </button>
+                    </td>
+                </tr>`).join('')
+            : '<tr><td colspan="4" class="text-muted">No Discord users yet. Once someone signs in with Discord, they appear here.</td></tr>';
+
+        // Scans table
+        const scBody = document.getElementById('admin-scans-body');
+        scBody.innerHTML = (scansRes.scans || []).length
+            ? scansRes.scans.map((sc) => `
+                <tr>
+                    <td class="mono"><a href="scan.html?id=${encodeURIComponent(sc.sessionId)}">${esc(sc.sessionId)}</a></td>
+                    <td>${esc(sc.game)}</td>
+                    <td><span class="chip ${sc.verdict === 'FLAGGED' ? 'chip-danger' : sc.verdict === 'REVIEW' ? 'chip-warn' : 'chip-accent'}">${esc(sc.verdict)}</span></td>
+                    <td><button class="btn btn-sm btn-danger" onclick="delScan('${esc(sc.sessionId)}')"><i class="fas fa-trash"></i></button></td>
+                </tr>`).join('')
+            : '<tr><td colspan="4" class="text-muted">No saved scans yet.</td></tr>';
+
+        // Audit logs
+        const aBody = document.getElementById('audit-body');
+        aBody.innerHTML = (overview.auditLogs || []).length
+            ? overview.auditLogs.map((l) => `
+                <tr>
+                    <td class="mono" style="font-size:11px;">${esc((l.createdAt || '').replace('T', ' ').slice(5, 19))}</td>
+                    <td class="white">${esc(l.actor)}</td>
+                    <td><span class="chip">${esc(l.action)}</span></td>
+                    <td class="text-muted" style="font-size:12px;">${esc(l.detail || l.target)}</td>
+                </tr>`).join('')
+            : '<tr><td colspan="4" class="text-muted">No audit events recorded yet.</td></tr>';
+    } catch (err) {
+        status.textContent = 'Error';
+        status.className = 'chip chip-danger';
+        errBox.hidden = false;
+        document.getElementById('admin-error-text').textContent = err.message;
+    }
+}
+
+window.setUserRole = async (id, role) => { await window.SentinelApi.updateUser(id, { role }); loadAdmin(); };
+window.toggleBan = async (id, banned) => { await window.SentinelApi.updateUser(id, { banned }); loadAdmin(); };
+window.delScan = async (sid) => {
+    if (!confirm(`Delete scan ${sid} permanently?`)) return;
+    await window.SentinelApi.deleteScan(sid);
+    loadAdmin();
+};
+
+document.getElementById('btn-bulk-import').addEventListener('click', async () => {
+    const out = document.getElementById('bulk-status');
+    try {
+        const res = await window.SentinelApi.bulkImportRules({
+            ruleType: document.getElementById('bulk-type').value,
+            targetProcess: document.getElementById('bulk-target').value,
+            severity: document.getElementById('bulk-sev').value,
+            lines: document.getElementById('bulk-lines').value,
+        });
+        document.getElementById('bulk-lines').value = '';
+        out.textContent = `Imported ${res.imported} rules to D1!`;
+        loadAdmin();
+    } catch (err) {
+        out.textContent = `Import failed: ${err.message}`;
+    }
+});
+
+document.getElementById('btn-refresh-admin').addEventListener('click', loadAdmin);
+loadAdmin();
+</script>
+</body>
+</html>

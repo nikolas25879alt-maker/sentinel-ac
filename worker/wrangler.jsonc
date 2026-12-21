@@ -14,7 +14,8 @@
   },
   "vars": {
     "ALLOWED_ORIGIN": "*",
-    "PIN_TTL_MINUTES": "30"
+    "PIN_TTL_MINUTES": "30",
+    "FRONTEND_URL": "https://nikolas25879alt-maker.github.io/sentinel-ac"
   },
   "d1_databases": [
     {

@@ -5,6 +5,22 @@ export interface Env {
   ADMIN_TOKEN: string;
   ALLOWED_ORIGIN?: string;
   PIN_TTL_MINUTES?: string;
+  FRONTEND_URL?: string;
+  DISCORD_CLIENT_ID?: string;
+  DISCORD_CLIENT_SECRET?: string;
+  ADMIN_DISCORD_IDS?: string;
+}
+
+export type UserRole = 'admin' | 'staff' | 'viewer';
+
+export interface AuthActor {
+  kind: 'master_token' | 'discord';
+  userId: string;
+  discordId?: string;
+  username: string;
+  globalName?: string;
+  avatarUrl?: string;
+  role: UserRole;
 }
 
 export type FindingSection =
@@ -20,8 +36,8 @@ export type FindingSeverity = 'detection' | 'warning' | 'info';
 
 export interface IncomingFinding {
   section?: FindingSection | string;
-  category?: string; // Legacy C# ScanFinding.Category compatibility
-  severity?: FindingSeverity | string | number; // Supports 'detection'|'warning'|'info' OR C# enum 0..3
+  category?: string;
+  severity?: FindingSeverity | string | number;
   title: string;
   detail?: string;
   docSlug?: string;

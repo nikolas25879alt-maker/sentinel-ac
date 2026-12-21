@@ -1,8 +1,40 @@
--- SentinelAC Cloudflare D1 Schema
--- Run locally:  wrangler d1 execute sentinel-ac-db --local --file=./schema.sql
--- Run remotely: wrangler d1 execute sentinel-ac-db --remote --file=./schema.sql
-
+-- SentinelAC Cloudflare D1 Schema v2 (Discord OAuth2, Admin Panel, Audit Logs, SHA-256 Findings)
 PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY,
+    discord_id TEXT NOT NULL UNIQUE,
+    username TEXT NOT NULL,
+    global_name TEXT DEFAULT '',
+    avatar_url TEXT DEFAULT '',
+    role TEXT NOT NULL DEFAULT 'staff', -- admin | staff | viewer
+    banned INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    last_login_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_users_discord_id ON users(discord_id);
+
+CREATE TABLE IF NOT EXISTS auth_sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_auth_sessions_expires ON auth_sessions(expires_at);
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+    id TEXT PRIMARY KEY,
+    actor TEXT NOT NULL,
+    action TEXT NOT NULL,
+    target TEXT DEFAULT '',
+    detail TEXT DEFAULT '',
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_audit_logs_created ON audit_logs(created_at DESC);
 
 CREATE TABLE IF NOT EXISTS sessions (
     id TEXT PRIMARY KEY,

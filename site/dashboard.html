@@ -27,8 +27,9 @@
         <a href="docs.html">Detection Docs</a>
         <a href="tools.html">Free Tools</a>
         <a href="changelogs.html">Changelogs</a>
+        <a href="admin.html">Admin Panel</a>
         <div class="nav-buttons">
-            <a href="dashboard.html" class="btn btn-primary btn-sm"><i class="fas fa-terminal"></i> Staff Dashboard</a>
+            <a href="dashboard.html" class="btn btn-primary btn-sm"><i class="fas fa-terminal"></i> Dashboard</a>
         </div>
     </div>
 </nav>
@@ -38,32 +39,51 @@
         <div>
             <div class="xs-title">
                 <h1>Staff Dashboard</h1>
-                <span class="chip chip-accent" id="conn-badge">Disconnected</span>
+                <span class="chip chip-warn" id="conn-badge">Checking Auth...</span>
             </div>
-            <p class="xs-sub">Generate 6-digit PINs, watch live scan progress, inspect saved reports, and sync custom YARA/string/hash rules — no Discord webhooks.</p>
+            <p class="xs-sub">Sign in with Discord or your Master Token, generate 6-digit PINs, watch live scans, and manage custom YARA/string rules.</p>
         </div>
         <div class="xs-actions">
+            <div id="user-pill" hidden style="display:flex;align-items:center;gap:8px;">
+                <img id="user-avatar" src="" alt="" style="width:26px;height:26px;border-radius:50%;border:1px solid var(--line-strong);display:none;">
+                <span id="user-name" class="white" style="font-size:13px;font-weight:600;"></span>
+                <span id="user-role" class="chip chip-accent"></span>
+                <button type="button" class="btn btn-sm" id="btn-logout"><i class="fas fa-right-from-bracket"></i> Logout</button>
+            </div>
+            <a href="admin.html" class="btn btn-sm" id="btn-admin-link" hidden><i class="fas fa-crown text-accent"></i> Admin Panel</a>
             <button type="button" class="btn btn-sm" id="btn-refresh"><i class="fas fa-rotate"></i> Refresh</button>
         </div>
     </div>
 
+    <div class="xs-banner" id="auth-alert" hidden>
+        <i class="fas fa-triangle-exclamation"></i>
+        <div id="auth-alert-text"></div>
+    </div>
+
     <div class="dash-grid">
-        <!-- Left column: Connection + Generate PIN -->
+        <!-- Left Column: Auth + Generate PIN -->
         <div>
-            <section class="panel" id="connection">
+            <section class="panel" id="auth-panel">
                 <div class="panel-head">
-                    <h2><i class="fas fa-cloud text-accent"></i> Worker Connection</h2>
+                    <h2><i class="fas fa-lock text-accent"></i> Sign In</h2>
                 </div>
                 <div class="panel-body">
+                    <button type="button" class="btn" id="btn-discord-login" style="width:100%;background:#5865F2;border-color:#5865F2;color:#fff;font-weight:600;margin-bottom:14px;">
+                        <i class="fab fa-discord"></i> Login with Discord
+                    </button>
+                    <div id="discord-hint" class="text-muted" style="font-size:11px;margin-bottom:14px;display:none;">
+                        Discord OAuth2 ready once <code>DISCORD_CLIENT_ID</code> &amp; <code>DISCORD_CLIENT_SECRET</code> are set on the Worker. Use your Master Token below in the meantime.
+                    </div>
+
                     <div class="field">
-                        <label for="cfg-api">Cloudflare Worker URL</label>
-                        <input class="input mono" id="cfg-api" placeholder="https://sentinel-ac-api.your-name.workers.dev">
+                        <label for="cfg-api">Cloudflare Worker API URL</label>
+                        <input class="input mono" id="cfg-api" placeholder="https://sentinel-ac-api.nikolas25879alt.workers.dev">
                     </div>
                     <div class="field">
-                        <label for="cfg-token">Staff Bearer Token (ADMIN_TOKEN)</label>
-                        <input class="input mono" type="password" id="cfg-token" placeholder="Paste your Wrangler secret">
+                        <label for="cfg-token">Master Token (ADMIN_TOKEN) or Session Token</label>
+                        <input class="input mono" type="password" id="cfg-token" placeholder="Paste your ADMIN_TOKEN">
                     </div>
-                    <button type="button" class="btn btn-primary" style="width: 100%;" id="btn-save-conn"><i class="fas fa-plug"></i> Connect &amp; Sync</button>
+                    <button type="button" class="btn btn-primary" style="width: 100%;" id="btn-save-conn"><i class="fas fa-plug"></i> Connect &amp; Sign In</button>
                     <div id="conn-msg" class="text-muted" style="font-size: 12px; margin-top: 8px;"></div>
                 </div>
             </section>
@@ -91,8 +111,8 @@
                     <div class="field">
                         <label for="pin-mode">Scan Depth</label>
                         <select class="select" id="pin-mode">
-                            <option value="deep">Deep Scan (Full Forensics + YARA)</option>
-                            <option value="quick">Quick Scan (~20s Rapid Triage)</option>
+                            <option value="deep">Deep Scan (1,100+ Memory Rules + YARA/PE + SHA-256)</option>
+                            <option value="quick">Quick Scan (~15s Rapid Triage)</option>
                         </select>
                     </div>
                     <div class="field">
@@ -102,7 +122,7 @@
                     <button type="button" class="btn btn-primary" style="width: 100%;" id="btn-gen-pin"><i class="fas fa-plus"></i> Generate 6-Digit PIN</button>
 
                     <div class="pin-box" id="pin-result" hidden>
-                        <div class="text-muted" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;">Give this PIN to the player</div>
+                        <div class="text-muted" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;">Give this 6-digit PIN to the player</div>
                         <div class="pin-digits" id="pin-digits">------</div>
                         <div style="display: flex; gap: 8px; justify-content: center; margin-top: 10px;">
                             <button type="button" class="btn btn-sm" id="btn-copy-pin"><i class="fas fa-copy"></i> Copy PIN</button>
@@ -113,7 +133,7 @@
             </section>
         </div>
 
-        <!-- Right column: Active PINs, Completed Scans, Custom Rules -->
+        <!-- Right Column: Sessions, Scans, Custom Rules -->
         <div>
             <section class="panel">
                 <div class="panel-head">
@@ -122,16 +142,10 @@
                 <div class="table-wrap">
                     <table class="data-table">
                         <thead>
-                            <tr>
-                                <th>PIN</th>
-                                <th>Game</th>
-                                <th>Player</th>
-                                <th>Status</th>
-                                <th>Action</th>
-                            </tr>
+                            <tr><th>PIN</th><th>Game</th><th>Player</th><th>Staff</th><th>Status</th><th>Action</th></tr>
                         </thead>
                         <tbody id="sessions-body">
-                            <tr><td colspan="5" class="text-muted">Connect your Worker to load PIN sessions.</td></tr>
+                            <tr><td colspan="6" class="text-muted">Sign in to view PIN sessions.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -140,8 +154,8 @@
             <section class="panel">
                 <div class="panel-head">
                     <h2><i class="fas fa-file-shield text-accent"></i> Saved Scan Reports</h2>
-                    <div style="display: flex; gap: 8px;">
-                        <select class="select" id="filter-verdict" style="width: auto; padding: 4px 8px; font-size: 12px;">
+                    <div style="display:flex;gap:8px;">
+                        <select class="select" id="filter-verdict" style="width:auto;padding:4px 8px;font-size:12px;">
                             <option value="All">All Verdicts</option>
                             <option value="FLAGGED">Flagged</option>
                             <option value="REVIEW">Review</option>
@@ -152,17 +166,10 @@
                 <div class="table-wrap">
                     <table class="data-table">
                         <thead>
-                            <tr>
-                                <th>Session</th>
-                                <th>Game</th>
-                                <th>Player / PC</th>
-                                <th>Verdict</th>
-                                <th>Counts (D/W/I)</th>
-                                <th>Completed</th>
-                            </tr>
+                            <tr><th>Session</th><th>Game</th><th>Player / PC</th><th>Verdict</th><th>D / W / I</th><th>Completed</th></tr>
                         </thead>
                         <tbody id="scans-body">
-                            <tr><td colspan="6" class="text-muted">Connect your Worker to view saved scans, or <a href="scan.html?demo=1">open Example Scan</a>.</td></tr>
+                            <tr><td colspan="6" class="text-muted">Sign in to view saved scans, or <a href="scan.html?demo=1">open Example Scan</a>.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -170,32 +177,31 @@
 
             <section class="panel" id="rules">
                 <div class="panel-head">
-                    <h2><i class="fas fa-code text-accent"></i> Custom Detections (Strings, Amcache Hashes, YARA, MFT)</h2>
+                    <h2><i class="fas fa-code text-accent"></i> Custom Rules (Synced Live To Scanner)</h2>
+                    <a href="admin.html#bulk-rules" class="btn btn-sm">Bulk Import</a>
                 </div>
                 <div class="panel-body">
                     <div class="card-grid-2" style="margin-bottom: 12px;">
                         <div class="field" style="margin: 0;">
                             <label for="rule-type">Rule Type</label>
                             <select class="select" id="rule-type">
-                                <option value="string">Custom Memory String (Name:::String)</option>
+                                <option value="string">Custom Memory String</option>
                                 <option value="amcache_hash">Custom Amcache SHA-1 Hash</option>
-                                <option value="yara">Custom YARA Rule</option>
-                                <option value="mft">Custom $MFT Path/Filename</option>
+                                <option value="yara">Custom YARA / File Pattern</option>
+                                <option value="mft">Custom Path / Filename</option>
                             </select>
                         </div>
                         <div class="field" style="margin: 0;">
-                            <label for="rule-target">Target Process / Scope</label>
+                            <label for="rule-target">Target Process</label>
                             <select class="select" id="rule-target">
                                 <option value="any">Any / Global</option>
-                                <option value="FiveM.exe">FiveM.exe</option>
-                                <option value="javaw.exe">javaw.exe (Minecraft)</option>
-                                <option value="RobloxPlayerBeta.exe">RobloxPlayerBeta.exe</option>
-                                <option value="Dnscache">Dnscache</option>
-                                <option value="MpsSvc">MpsSvc / BFE</option>
-                                <option value="DusmSvc">DusmSvc</option>
-                                <option value="CryptSvc">CryptSvc</option>
-                                <option value="MsMpEng">MsMpEng</option>
-                                <option value="powershell.exe">powershell.exe</option>
+                                <option value="DPS">DPS</option>
+                                <option value="PcaSvc">PcaSvc</option>
+                                <option value="SysMain">SysMain</option>
+                                <option value="explorer">explorer.exe</option>
+                                <option value="FiveM">FiveM.exe</option>
+                                <option value="javaw">javaw.exe (Minecraft)</option>
+                                <option value="RobloxPlayerBeta">RobloxPlayerBeta.exe</option>
                             </select>
                         </div>
                     </div>
@@ -213,25 +219,15 @@
                         </div>
                     </div>
                     <div class="field">
-                        <label for="rule-pattern">Pattern / Hash / YARA Body</label>
-                        <textarea class="textarea" id="rule-pattern" placeholder="String pattern, 40-char Amcache SHA-1, or YARA rule..."></textarea>
+                        <label for="rule-pattern">Pattern / Hash / Signature</label>
+                        <textarea class="textarea" id="rule-pattern" placeholder="String pattern, DPS timestamp, SHA-1 hash, or filename..."></textarea>
                     </div>
                     <button type="button" class="btn btn-primary btn-sm" id="btn-add-rule"><i class="fas fa-plus"></i> Add Custom Rule</button>
                 </div>
                 <div class="table-wrap">
                     <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Type</th>
-                                <th>Name</th>
-                                <th>Target</th>
-                                <th>Pattern</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody id="rules-body">
-                            <tr><td colspan="5" class="text-muted">No custom rules loaded yet.</td></tr>
-                        </tbody>
+                        <thead><tr><th>Type</th><th>Name</th><th>Target</th><th>Pattern</th><th></th></tr></thead>
+                        <tbody id="rules-body"><tr><td colspan="5" class="text-muted">No custom rules loaded yet.</td></tr></tbody>
                     </table>
                 </div>
             </section>
@@ -242,7 +238,7 @@
 <footer>
     <div class="footer-bottom">
         <span>&copy; 2026 SentinelAC Staff Dashboard</span>
-        <span>Zero Discord Webhooks &middot; Direct Cloudflare D1 Persistence</span>
+        <span>Hosted on GitHub Pages &middot; API on Cloudflare Workers + D1</span>
     </div>
 </footer>
 
@@ -254,15 +250,60 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 document.getElementById('cfg-api').value = window.getApiBase();
 document.getElementById('cfg-token').value = window.getStaffToken();
 
+const oauthErr = sessionStorage.getItem('sentinel_auth_error');
+if (oauthErr) {
+    sessionStorage.removeItem('sentinel_auth_error');
+    const a = document.getElementById('auth-alert');
+    a.hidden = false;
+    document.getElementById('auth-alert-text').textContent = `Discord login error: ${oauthErr}`;
+}
+
 async function refreshAll() {
     const badge = document.getElementById('conn-badge');
     const msg = document.getElementById('conn-msg');
     if (!window.getApiBase()) {
-        badge.textContent = 'Not Configured';
+        badge.textContent = 'No API URL';
         badge.className = 'chip chip-warn';
         return;
     }
+
     try {
+        const me = await window.SentinelApi.getMe();
+        if (!me.discordOAuthEnabled) {
+            document.getElementById('discord-hint').style.display = 'block';
+        }
+        document.getElementById('btn-discord-login').onclick = () => {
+            if (!me.discordOAuthEnabled) {
+                alert('Discord OAuth2 is not configured on the Worker yet. Open Admin Panel -> Discord OAuth2 Setup for the 2-command setup, or sign in with your Master ADMIN_TOKEN below.');
+                return;
+            }
+            window.location.href = window.SentinelApi.getDiscordLoginUrl();
+        };
+
+        if (!me.authenticated || !me.user) {
+            badge.textContent = 'Not Signed In';
+            badge.className = 'chip chip-warn';
+            document.getElementById('user-pill').hidden = true;
+            document.getElementById('btn-admin-link').hidden = true;
+            return;
+        }
+
+        // Signed in!
+        badge.textContent = 'Connected (Cloudflare D1)';
+        badge.className = 'chip chip-accent';
+        msg.textContent = `Signed in as ${me.user.globalName || me.user.username} (${me.user.role})`;
+
+        const pill = document.getElementById('user-pill');
+        pill.hidden = false;
+        document.getElementById('user-name').textContent = me.user.globalName || me.user.username;
+        document.getElementById('user-role').textContent = me.user.role.toUpperCase();
+        if (me.user.avatarUrl) {
+            const img = document.getElementById('user-avatar');
+            img.src = me.user.avatarUrl;
+            img.style.display = 'block';
+        }
+        document.getElementById('btn-admin-link').hidden = me.user.role !== 'admin';
+
         const verdict = document.getElementById('filter-verdict').value;
         const [sessData, scanData, rulesData] = await Promise.all([
             window.SentinelApi.listSessions(),
@@ -270,11 +311,6 @@ async function refreshAll() {
             window.SentinelApi.listRules(),
         ]);
 
-        badge.textContent = 'Connected (Cloudflare D1)';
-        badge.className = 'chip chip-accent';
-        msg.textContent = 'Synced successfully.';
-
-        // Render Sessions
         const sBody = document.getElementById('sessions-body');
         sBody.innerHTML = (sessData.sessions || []).length
             ? sessData.sessions.map((s) => {
@@ -284,14 +320,13 @@ async function refreshAll() {
                         <td class="mono white"><strong>${esc(s.pin)}</strong></td>
                         <td>${esc(s.game)} <span class="text-muted">(${esc(s.scanMode)})</span></td>
                         <td>${esc(s.playerTag || '—')}</td>
+                        <td class="text-muted">${esc(s.createdBy || 'staff')}</td>
                         <td><span class="chip ${chipClass}">${esc(s.status)} ${s.status === 'scanning' ? s.progressPercent + '%' : ''}</span></td>
                         <td><a class="btn btn-sm" href="scan.html?id=${encodeURIComponent(s.id)}">Open</a></td>
-                    </tr>
-                `;
+                    </tr>`;
             }).join('')
-            : '<tr><td colspan="5" class="text-muted">No sessions yet. Generate your first PIN on the left.</td></tr>';
+            : '<tr><td colspan="6" class="text-muted">No sessions yet. Generate your first 6-digit PIN on the left.</td></tr>';
 
-        // Render Scans
         const scBody = document.getElementById('scans-body');
         scBody.innerHTML = (scanData.scans || []).length
             ? scanData.scans.map((sc) => {
@@ -304,12 +339,10 @@ async function refreshAll() {
                         <td><span class="chip ${vClass}">${esc(sc.verdict)}</span></td>
                         <td class="mono"><span style="color:var(--danger)">${sc.detectionsCount}</span> / <span style="color:var(--warn)">${sc.warningsCount}</span> / <span style="color:var(--info)">${sc.infoCount}</span></td>
                         <td class="mono" style="font-size:11px;">${esc((sc.completedAt || '').replace('T', ' ').slice(0, 19))}</td>
-                    </tr>
-                `;
+                    </tr>`;
             }).join('')
             : '<tr><td colspan="6" class="text-muted">No completed scans yet.</td></tr>';
 
-        // Render Rules
         const rBody = document.getElementById('rules-body');
         rBody.innerHTML = (rulesData.rules || []).length
             ? rulesData.rules.map((r) => `
@@ -317,28 +350,27 @@ async function refreshAll() {
                     <td><span class="chip">${esc(r.ruleType)}</span></td>
                     <td class="white">${esc(r.name)}</td>
                     <td class="mono">${esc(r.targetProcess)}</td>
-                    <td class="mono" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(r.pattern)}</td>
+                    <td class="mono" style="max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(r.pattern)}</td>
                     <td><button class="btn btn-sm btn-danger" onclick="deleteRule('${esc(r.id)}')"><i class="fas fa-trash"></i></button></td>
-                </tr>
-            `).join('')
-            : '<tr><td colspan="5" class="text-muted">No custom rules defined yet.</td></tr>';
+                </tr>`).join('')
+            : '<tr><td colspan="5" class="text-muted">No custom rules defined yet (1,100+ built-in rules already run inside SentinelAC.exe).</td></tr>';
     } catch (err) {
-        badge.textContent = 'Auth / Connection Error';
+        badge.textContent = 'Connection Error';
         badge.className = 'chip chip-danger';
         msg.textContent = err.message;
     }
 }
 
-window.deleteRule = async (id) => {
-    await window.SentinelApi.deleteRule(id);
-    refreshAll();
-};
+window.deleteRule = async (id) => { await window.SentinelApi.deleteRule(id); refreshAll(); };
 
 document.getElementById('btn-save-conn').addEventListener('click', () => {
-    window.setConnectionConfig(
-        document.getElementById('cfg-api').value,
-        document.getElementById('cfg-token').value
-    );
+    window.setConnectionConfig(document.getElementById('cfg-api').value, document.getElementById('cfg-token').value);
+    refreshAll();
+});
+
+document.getElementById('btn-logout').addEventListener('click', async () => {
+    await window.SentinelApi.logout();
+    document.getElementById('cfg-token').value = '';
     refreshAll();
 });
 
