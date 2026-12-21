@@ -41,7 +41,7 @@
         <div>
             <div class="xs-title">
                 <h1>Changelogs</h1>
-                <span class="chip chip-accent">Current Version: 4.0.0</span>
+                <span class="chip chip-accent">Current Version: 4.1.0</span>
             </div>
             <p class="xs-sub">Stay updated with the latest forensic detections, backend upgrades, and scanner improvements.</p>
         </div>
@@ -65,9 +65,25 @@
 <script>
 const RELEASES = [
     {
-        version: '4.0.0',
+        version: '4.1.0',
         date: 'December 21, 2026',
         latest: true,
+        features: [
+            'Redesigned 3-step obsidian/emerald SentinelAC.exe UI: Scroll-to-Accept EULA (0% → 100% live badge, Decline & Exit, locked I Agree) → Zero-checkbox 6-digit PIN → Neutral 10s auto-close finish with zero result leaks to the player',
+            'Added UsnJournalScanner.cs: native FSCTL_READ_USN_JOURNAL parser catching manually deleted Prefetch (.pf), deleted/edited FiveM .rpf files, deleted cheat/cleaner traces, and renamed executable extensions',
+            'Added DeepArtifactScanner.cs: $Recycle.Bin $I*/$R* binary parser with SHA-256 recovery, live ntdll!EtwEventWrite patching check in game processes, lock-free Multi-Browser SQLite cheat-domain/download scanner (Chrome, Edge, Brave, Opera/GX, Vivaldi, Firefox), and Amcache custom SHA-1 hash matching',
+            'Upgraded landing page with interactive 3-step client preview, workflow steps, operational modes, architecture comparison table, and full v4.1.0 Detection Docs coverage',
+        ],
+        improvements: [
+            'Completely removed all verdict, count, report URL, and local save buttons from the player-facing scanner client',
+            'Zero-lock read-only copying of browser SQLite databases and Amcache streams so open browsers never cause sharing violations',
+            'Added 11+ new Detection Docs entries covering every v4.1.0 docSlug with instant search and severity filtering',
+        ],
+    },
+    {
+        version: '4.0.0',
+        date: 'December 21, 2026',
+        latest: false,
         features: [
             'Cloudflare Worker API v4.0.0 with PIN brute-force rate limiting, finding deduplication, scan search, rule toggles, session revoke, and .TXT/.JSON report exports',
             'Real Windows Catalog Authenticode verification (WinVerifyTrust + CryptCATAdmin) eliminating inbox driver false positives',

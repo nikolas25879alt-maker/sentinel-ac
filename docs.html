@@ -41,7 +41,7 @@
         <div>
             <div class="xs-title">
                 <h1>Detection Documentation</h1>
-                <span class="chip chip-accent">v4.0.0 Complete Coverage</span>
+                <span class="chip chip-accent">v4.1.0 Complete Coverage</span>
             </div>
             <p class="xs-sub">Every forensic flag emitted by SentinelAC explained &mdash; what artifact triggered it, how to read timestamps against logon time, and what constitutes confirmed evidence vs. human review.</p>
         </div>
@@ -69,6 +69,85 @@
 <script src="js/api.js"></script>
 <script>
 const DOCS = [
+    // ── v4.1.0 Deep USN, Recycle Bin, ETW, Amcache & Multi-Browser Engine ──
+    {
+        slug: 'prefetch-manually-deleted',
+        title: 'Prefetch File Manually Deleted (USN Journal)',
+        severity: 'detection',
+        artifact: 'NTFS $UsnJrnl:$J (FSCTL_READ_USN_JOURNAL — C:\\Windows\\Prefetch\\*.pf)',
+        body: 'Raw NTFS USN Journal records show a .pf execution artifact inside C:\\Windows\\Prefetch was manually deleted (USN_REASON_FILE_DELETE) recently. Deleting Prefetch entries is a high-confidence anti-forensic cleaner action.'
+    },
+    {
+        slug: 'rpf-deleted-edited',
+        title: 'FiveM .rpf Archive Deleted Or Modified',
+        severity: 'warning',
+        artifact: 'NTFS $UsnJrnl:$J & FiveM Mods / Citizen Directories',
+        body: 'Recent deletion, rename, or write activity on a GTA V / FiveM .rpf archive file detected via USN Journal. Players frequently swap or remove modded .rpf packs (no-recoil, silent aim, hitbox edits) before a screenshare.'
+    },
+    {
+        slug: 'usn-cheat-trace',
+        title: 'Deleted Cheat / Cleaner / Bypass Trace In USN Journal',
+        severity: 'detection',
+        artifact: 'NTFS $UsnJrnl:$J (USN_REASON_FILE_DELETE / RENAME)',
+        body: 'A filename matching known cheat loaders, executors, injectors, spoofers, or trace cleaners was created and deleted from disk in the recent USN Journal window — caught even though the file is completely gone.'
+    },
+    {
+        slug: 'file-ran-modified-extension',
+        title: 'Executable Renamed To Non-PE Extension',
+        severity: 'warning',
+        artifact: 'NTFS $UsnJrnl:$J (USN_REASON_RENAME_OLD_NAME / RENAME_NEW_NAME)',
+        body: 'USN rename records show an executable (.exe/.dll/.sys) was renamed to an innocent extension (e.g. .png, .txt, .mp4, .dat) to evade surface file checks.'
+    },
+    {
+        slug: 'etw-patched',
+        title: 'ETW Patched Process (ntdll!EtwEventWrite)',
+        severity: 'detection',
+        artifact: 'ReadProcessMemory on ntdll.dll!EtwEventWrite in Live Game Processes',
+        body: 'Inspects the first bytes of ntdll.dll!EtwEventWrite inside running game processes (FiveM, GTA5, javaw, cs2, RobloxPlayerBeta). A patched prologue (0xC3 ret, 0xC2 ret imm16, or 0x33 0xC0 0xC3 xor eax,eax; ret) proves an injected cheat blinded Windows ETW telemetry.'
+    },
+    {
+        slug: 'recycle-bin-cheat',
+        title: 'Deleted Cheat / Script Recovered From Recycle Bin ($I/$R)',
+        severity: 'detection',
+        artifact: '$Recycle.Bin\\<SID>\\$I* Metadata Headers & $R* Payloads',
+        body: 'Parses binary Windows Recycle Bin $I* v1/v2 metadata headers to recover the exact original path and deletion timestamp of deleted cheat loaders, .jar clients, .rpf mods, or cleaner scripts — computing the SHA-256 of the matching $R* payload when still present.'
+    },
+    {
+        slug: 'custom-amcache-detection',
+        title: 'Custom Cloud Amcache SHA-1 Rule Match',
+        severity: 'detection',
+        artifact: 'C:\\Windows\\AppCompat\\Programs\\Amcache.hve vs Cloudflare D1 Custom Rules',
+        body: 'A 40-character SHA-1 hash from your staff dashboard custom Amcache rules matched an executed binary recorded in Windows Amcache.hve.'
+    },
+    {
+        slug: 'cheat-amcache-not-found',
+        title: 'Deleted Cheat Binary Found In Amcache',
+        severity: 'detection',
+        artifact: 'C:\\Windows\\AppCompat\\Programs\\Amcache.hve (Off-Disk Execution Entry)',
+        body: 'Amcache.hve retains execution records for a known cheat or injector binary whose file path has since been removed from disk.'
+    },
+    {
+        slug: 'user-visited-website',
+        title: 'Known Cheat Website Visited In Browser History',
+        severity: 'warning',
+        artifact: 'Chrome, Edge, Brave, Opera, Opera GX, Vivaldi & Firefox SQLite History',
+        body: 'Read-only browser history inspection matched a known cheat vendor, loader, or bypass domain. Review the timestamp alongside game launch and logon time.'
+    },
+    {
+        slug: 'file-downloaded',
+        title: 'Suspicious Cheat / Loader File Downloaded In Browser',
+        severity: 'warning',
+        artifact: 'Chromium & Firefox SQLite Downloads Tables',
+        body: 'Browser download records show a file matching known cheat loaders, executors, bypass tools, or suspicious archives was downloaded recently.'
+    },
+    {
+        slug: 'browser-history-cleared',
+        title: 'Browser History Recently Cleared / Vacuumed',
+        severity: 'info',
+        artifact: 'Chromium & Firefox SQLite History Timestamps & Entry Counts',
+        body: 'Indicates an installed browser profile has an unusually empty or freshly recreated history database shortly before the screenshare. Correlate with other anti-forensic indicators.'
+    },
+
     // ── Cheats, Injectors, YARA & Drivers ──────────────────────────────────
     {
         slug: 'fivem-injector',
