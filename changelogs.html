@@ -27,6 +27,7 @@
         <a href="docs.html">Detection Docs</a>
         <a href="tools.html">Free Tools</a>
         <a href="changelogs.html" class="active">Changelogs</a>
+        <a href="admin.html">Admin Panel</a>
         <div class="nav-buttons">
             <a href="dashboard.html" class="btn btn-primary btn-sm"><i class="fas fa-terminal"></i> Staff Dashboard</a>
         </div>
@@ -40,7 +41,7 @@
         <div>
             <div class="xs-title">
                 <h1>Changelogs</h1>
-                <span class="chip chip-accent">Current Version: 3.7.1</span>
+                <span class="chip chip-accent">Current Version: 4.0.0</span>
             </div>
             <p class="xs-sub">Stay updated with the latest forensic detections, backend upgrades, and scanner improvements.</p>
         </div>
@@ -52,7 +53,7 @@
     <div id="cl-root"></div>
 </main>
 
-<footer>
+<footer class="footer-compact">
     <div class="footer-bottom">
         <span>&copy; 2026 SentinelAC Release Notes</span>
         <a href="dashboard.html">Staff Dashboard</a>
@@ -64,9 +65,27 @@
 <script>
 const RELEASES = [
     {
+        version: '4.0.0',
+        date: 'December 21, 2026',
+        latest: true,
+        features: [
+            'Cloudflare Worker API v4.0.0 with PIN brute-force rate limiting, finding deduplication, scan search, rule toggles, session revoke, and .TXT/.JSON report exports',
+            'Real Windows Catalog Authenticode verification (WinVerifyTrust + CryptCATAdmin) eliminating inbox driver false positives',
+            'Public Discord snowflake ID & username extraction across Discord, PTB, and Canary with one-click Discord Lookup & Copy ID pills',
+            'Upgraded Forensic Report Viewer with verdict banner, flicker-free live polling, VirusTotal SHA-256 badges, Steam64 profile links, and downloadable reports',
+            'Auto-refreshing 5s Staff Dashboard live session monitor, saved scan search/filters, and collapsible Admin Token auth',
+        ],
+        improvements: [
+            'Eliminated false positives on Windows 11 Hyper-V/WSL2/HVCI, JVM/V8 JIT pages, normal SSD USN journal sizes, and Windows 11 24H2 Search DB',
+            'Tightened embedded string rule filtering to eliminate generic binary false detections while preserving cheat coverage',
+            'Added exponential backoff retry and incremental batch streaming to SentinelAC.exe uploads',
+            'Full FontAwesome 6.5.2 Free icon audit and complete Detection Docs coverage for every scanner docSlug',
+        ],
+    },
+    {
         version: '3.7.1',
         date: 'December 20, 2026',
-        latest: true,
+        latest: false,
         features: [
             'Cloudflare Workers + D1 PIN Backend (zero Discord webhooks)',
             'Added 31 More Checks To Fortnite Version',
@@ -178,24 +197,30 @@ const RELEASES = [
     },
 ];
 
+const esc = window.SentinelUI.esc;
+
 function renderChangelogs(query = '') {
     const q = query.trim().toLowerCase();
     const filtered = RELEASES.filter((r) => !q || (r.version + r.date + r.features.join(' ') + r.improvements.join(' ')).toLowerCase().includes(q));
+    if (!filtered.length) {
+        document.getElementById('cl-root').innerHTML = '<div class="panel"><div class="panel-body text-muted">No matching changelog entries found.</div></div>';
+        return;
+    }
     document.getElementById('cl-root').innerHTML = filtered.map((r) => `
         <article class="cl-card">
             <div class="cl-head">
-                <h2 style="font-size: 16px;">Version ${r.version}</h2>
-                <span class="text-muted" style="font-size: 12px;">${r.date}</span>
-                <span class="chip ${r.latest ? 'chip-accent' : ''}" style="margin-left: auto;">${r.latest ? 'Latest' : 'Legacy'}</span>
+                <h2 style="font-size: 16px;">Version ${esc(r.version)}</h2>
+                <span class="text-muted" style="font-size: 12px;">${esc(r.date)}</span>
+                <span class="chip ${r.latest ? 'chip-accent' : ''}" style="margin-left: auto;">${r.latest ? 'Latest' : 'Release'}</span>
             </div>
             <div class="cl-body">
                 <div class="cl-col">
                     <h4>New Features</h4>
-                    <ul class="cl-list">${r.features.map((f) => `<li>${f}</li>`).join('')}</ul>
+                    <ul class="cl-list">${r.features.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
                 </div>
                 <div class="cl-col">
                     <h4>Improvements</h4>
-                    <ul class="cl-list cl-imp">${r.improvements.map((i) => `<li>${i}</li>`).join('')}</ul>
+                    <ul class="cl-list cl-imp">${r.improvements.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>
                 </div>
             </div>
         </article>

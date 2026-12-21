@@ -1,10 +1,10 @@
-// site/js/demo-data.js
-// Rich forensic example scan (used when viewing ?demo=1 or before connecting a Cloudflare Worker).
+// js/demo-data.js
+// Rich forensic example scan (used when viewing ?demo=1 or before loading a live session).
 
 window.SENTINEL_DEMO_SCAN = {
   isDemo: true,
   session: {
-    id: 'demo-fivem-371',
+    id: 'demo-fivem-400',
     game: 'FiveM',
     scanMode: 'deep',
     playerTag: 'ExampleSam',
@@ -15,14 +15,15 @@ window.SENTINEL_DEMO_SCAN = {
     completedAt: '2026-12-20T19:42:10Z',
   },
   scan: {
-    session_id: 'demo-fivem-371',
+    session_id: 'demo-fivem-400',
     game: 'FiveM',
     scan_mode: 'deep',
     verdict: 'FLAGGED',
     detections_count: 8,
     warnings_count: 8,
-    info_count: 13,
-    total_count: 29,
+    info_count: 14,
+    total_count: 30,
+    duration_ms: 28400,
     completed_at: '2026-12-20 19:42:10',
     user_logon_time: '2026-12-20 18:05:33',
     pc_start_time: '2026-12-20 18:04:51',
@@ -32,7 +33,7 @@ window.SENTINEL_DEMO_SCAN = {
     proxy_vpn: 'Not found',
     secure_boot: 0,
     core_isolation: 0,
-    notes: 'Example scan report showing all forensic categories, severity filters, VirusTotal links, and Device Hunt lookups.',
+    notes: 'Example forensic report demonstrating VirusTotal SHA-256 lookups, Discord snowflake lookup, SteamID64 profile links, Stats.cc R6 lookup, and Device Hunt hardware inspection.',
   },
   findings: [
     // Cheats Found
@@ -59,6 +60,7 @@ window.SENTINEL_DEMO_SCAN = {
       title: 'DLL Proxy / Hijack Detected',
       detail: 'Unsigned version.dll planted in FiveM application directory',
       docSlug: 'dll-hijack',
+      sha256: '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
       eventTime: '2026-12-20 18:24:11',
     },
 
@@ -69,6 +71,7 @@ window.SENTINEL_DEMO_SCAN = {
       title: 'DMA Card Found',
       detail: 'Internal PCIe device in slot 2, spoofed as Realtek network controller (CFG space mismatch)',
       docSlug: 'dma-found',
+      deviceId: 'VEN_10EE&DEV_0666',
       eventTime: '2026-12-20 18:04:51',
     },
     {
@@ -141,7 +144,7 @@ window.SENTINEL_DEMO_SCAN = {
       severity: 'warning',
       title: 'Executed .bat / .cmd Script',
       detail: 'C:\\Users\\Sam\\Desktop\\pc_tools\\run.bat',
-      docSlug: 'script-execution',
+      docSlug: 'bat-cmd-executed',
       eventTime: '2026-12-20 19:34:41',
     },
     {
@@ -210,14 +213,15 @@ window.SENTINEL_DEMO_SCAN = {
     // System Information
     { section: 'system', severity: 'info', title: 'Scan Time', detail: '2026-12-20 19:42:10', docSlug: 'system-info', eventTime: '2026-12-20 19:42:10' },
     { section: 'system', severity: 'info', title: 'User Logon Time', detail: '2026-12-20 18:05:33', docSlug: 'system-info', eventTime: '2026-12-20 18:05:33' },
-    { section: 'system', severity: 'info', title: 'Process Start Times', detail: 'Explorer 18:05:41, Lsass 18:04:58, FiveM 18:24:09', docSlug: 'system-info', eventTime: '2026-12-20 18:24:09' },
+    { section: 'system', severity: 'info', title: 'Process Start Times', detail: 'Explorer 18:05:41, Lsass 18:04:58, FiveM 18:24:09', docSlug: 'process-start-times', eventTime: '2026-12-20 18:24:09' },
     { section: 'system', severity: 'info', title: 'Windows Version', detail: 'Windows 11 Pro 24H2, build 26100', docSlug: 'system-info', eventTime: '2026-12-20 19:42:10' },
     { section: 'system', severity: 'info', title: 'Windows Installed', detail: '2026-12-18 16:14:02 (2 days ago)', docSlug: 'system-info', eventTime: '2026-12-18 16:14:02' },
     { section: 'system', severity: 'info', title: 'Serial Number', detail: 'EXAMPLE-0000-0000', docSlug: 'system-info', eventTime: '2026-12-20 19:42:10' },
     { section: 'system', severity: 'info', title: 'Proxy / VPN Not Found', detail: 'No active proxy or VPN tunnel detected', docSlug: 'system-info', eventTime: '2026-12-20 19:42:10' },
 
     // Alt Accounts
-    { section: 'accounts', severity: 'info', title: 'Steam Account', detail: 'ExampleSam (76561198000000001)', docSlug: 'alt-accounts', eventTime: '2026-12-20 18:24:02' },
     { section: 'accounts', severity: 'info', title: 'Discord Account', detail: 'examplesam (ID: 998877665544332211)', docSlug: 'alt-accounts', eventTime: '2026-12-20 18:05:59' },
+    { section: 'accounts', severity: 'info', title: 'Steam Account', detail: 'ExampleSam (76561198000000001)', docSlug: 'alt-accounts', eventTime: '2026-12-20 18:24:02' },
+    { section: 'accounts', severity: 'info', title: 'R6 Ubisoft Account', detail: 'ExampleSamR6', docSlug: 'r6-account', eventTime: '2026-12-20 18:21:14' },
   ],
 };

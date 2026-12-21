@@ -46,3 +46,8 @@ export function generateSessionId(): string {
   // Short, URL-safe, unguessable 16-char hex ID
   return generateToken(8);
 }
+
+export async function hashRateLimitKey(scope: string, ip: string): Promise<string> {
+  const digest = await sha256Hex(`${scope}:${ip}`);
+  return `${scope}:${digest.slice(0, 32)}`;
+}

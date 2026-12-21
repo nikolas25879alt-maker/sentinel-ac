@@ -29,7 +29,7 @@
         <a href="changelogs.html">Changelogs</a>
         <a href="admin.html">Admin Panel</a>
         <div class="nav-buttons">
-            <a href="dashboard.html" class="btn btn-primary btn-sm"><i class="fas fa-terminal"></i> Dashboard</a>
+            <a href="dashboard.html" class="btn btn-primary btn-sm"><i class="fas fa-terminal"></i> Staff Dashboard</a>
         </div>
     </div>
 </nav>
@@ -41,19 +41,24 @@
         <div>
             <div class="xs-title">
                 <h1>Detection Documentation</h1>
-                <span class="chip chip-accent">v3.7.1 Coverage</span>
+                <span class="chip chip-accent">v4.0.0 Complete Coverage</span>
             </div>
-            <p class="xs-sub">Every forensic flag explained — what artifact triggered it, how to read timestamps against logon time, and what constitutes confirmed evidence vs. human review.</p>
-        </div>
-        <div class="xs-actions">
-            <input type="search" class="input" id="doc-search" placeholder="Search detections (DMA, USN, SRUM, DLL...)" style="width: 280px;">
+            <p class="xs-sub">Every forensic flag emitted by SentinelAC explained &mdash; what artifact triggered it, how to read timestamps against logon time, and what constitutes confirmed evidence vs. human review.</p>
         </div>
     </header>
+
+    <div class="xs-filters" role="group" aria-label="Filter docs by severity">
+        <button type="button" class="xs-filter" data-sev="" aria-pressed="true">All <span class="xs-count" id="cnt-all">0</span></button>
+        <button type="button" class="xs-filter xs-filter-detection" data-sev="detection" aria-pressed="false"><span class="xs-dot"></span> Detections <span class="xs-count" id="cnt-det">0</span></button>
+        <button type="button" class="xs-filter xs-filter-warning" data-sev="warning" aria-pressed="false"><span class="xs-dot"></span> Warnings <span class="xs-count" id="cnt-warn">0</span></button>
+        <button type="button" class="xs-filter xs-filter-info" data-sev="info" aria-pressed="false"><span class="xs-dot"></span> Info <span class="xs-count" id="cnt-info">0</span></button>
+        <input type="search" class="input xs-search-inline" id="doc-search" placeholder="Search flags, artifacts, or #slug...">
+    </div>
 
     <div id="docs-list"></div>
 </main>
 
-<footer>
+<footer class="footer-compact">
     <div class="footer-bottom">
         <span>&copy; 2026 SentinelAC Detection Reference</span>
         <a href="scan.html?demo=1">View Example Scan</a>
@@ -64,239 +69,580 @@
 <script src="js/api.js"></script>
 <script>
 const DOCS = [
+    // ── Cheats, Injectors, YARA & Drivers ──────────────────────────────────
     {
-        slug: 'dma-found',
-        title: 'DMA Card / Spoofed PCIe Firmware Found',
+        slug: 'fivem-injector',
+        title: 'Game Injector / Loader / Cheat Signature Found',
         severity: 'detection',
-        artifact: 'PCIe Configuration Space, IOMMU / Kernel DMA Protection, Device Manager',
-        body: 'Direct Memory Access (DMA) cards sit in a PCIe/M.2 slot and read game memory externally. SentinelAC inspects PCIe BAR/CFG descriptors, firmware spoofing anomalies, and USB-C DMA bridges. Cross-check with Kernel DMA Protection and PCIe device removal logs.'
+        artifact: 'Prefetch, Amcache, USN Journal, Process Memory Strings, YARA',
+        body: 'Confirmed signature match against known FiveM, Minecraft, CS2, Fortnite, Rust, R6, or Roblox cheat loaders, .jar clients, .rpf mods, executors, or .bin payloads — even after deletion from disk.'
     },
     {
-        slug: 'kmbox-usb',
-        title: 'KMBox / Arduino / Mouse Emulation USB Found',
-        severity: 'warning',
-        artifact: 'USB HID Descriptors, SetupAPI, Serial VID/PID Tables',
-        body: 'Flags hardware aim-assist bridges (KMBox Net, KMBox B+, Arduino Leonardo/Pro Micro HID spoofs) and onboard mouse macro memory. Verify the VID/PID via the Device Hunt link and check whether the user has a legitimate development board plugged in.'
+        slug: 'yara-pe',
+        title: 'YARA / Disguised PE / Packed Binary / Autoclicker Heuristic',
+        severity: 'detection',
+        artifact: 'PE Headers, Section Entropy, .NET Obfuscators, Win32 Input APIs',
+        body: 'Flags Windows executables disguised under non-PE or missing extensions, unsigned VMProtect/Themida/UPX/ConfuserEx packed binaries, and autoclickers combining Win32 mouse/keyboard input APIs with CPS/jitter strings. Every flagged file includes its SHA-256 hash with a direct VirusTotal lookup button.'
+    },
+    {
+        slug: 'dll-hijack',
+        title: 'DLL Hijacking, Sideloading & DLL Proxying',
+        severity: 'detection',
+        artifact: 'Loaded Modules, Export Forwarding Tables, Authenticode & Catalog Trust',
+        body: 'Detects unsigned or untrusted DLLs planted inside game or system directories to hijack legitimate imports (e.g. version.dll, d3d11.dll, dxgi.dll) or proxy exports to inject cheat payloads.'
     },
     {
         slug: 'mapped-driver',
-        title: 'Manually Mapped Driver / Kernel Mapper Found',
+        title: 'Manually Mapped Driver Found',
         severity: 'detection',
-        artifact: 'PiDDBCacheTable, MmUnloadedDrivers, BigPool, Kernel Symbol Cache',
-        body: 'Indicates an unsigned kernel driver was loaded into kernel memory without normal SCM registration (typically via a vulnerable BYOVD driver such as kdmapper/iqvw64e.sys). Confirmed cheat or spoofer evidence.'
+        artifact: 'PiDDBCacheTable, MmUnloadedDrivers, BigPool, Kernel Memory',
+        body: 'Indicates an unsigned kernel driver was mapped directly into kernel memory without normal SCM registration (typically via a vulnerable BYOVD driver such as kdmapper/iqvw64e.sys). Confirmed cheat or spoofer evidence.'
     },
     {
         slug: 'kernel-mapper',
         title: 'Kernel Mapper Symbol Cache Found',
         severity: 'detection',
         artifact: 'Temp Symbol Directories, ntkrnlmp.pdb / ntoskrnl.pdb Cache',
-        body: 'Kernel mappers and kernel cheats often download PDB symbols for ntoskrnl/ntkrnlmp into temporary folders to resolve unexported kernel offsets dynamically.'
+        body: 'Kernel mappers and kernel cheats commonly download Microsoft PDB symbols for ntoskrnl/ntkrnlmp into temporary folders to resolve unexported kernel offsets dynamically.'
+    },
+    {
+        slug: 'unsigned-driver-running',
+        title: 'Unsigned Kernel Driver Running',
+        severity: 'detection',
+        artifact: 'EnumDeviceDrivers, WinVerifyTrust (Embedded + Windows Catalog)',
+        body: 'A loaded kernel driver failed both embedded Authenticode and Windows Catalog signature verification. Investigate the driver path and cross-check against Driver Signing Bypass flags.'
+    },
+    {
+        slug: 'deleted-driver-running',
+        title: 'Deleted Kernel Driver Still Running In Memory',
+        severity: 'detection',
+        artifact: 'EnumDeviceDrivers, GetDeviceDriverFileNameW, File System Check',
+        body: 'A kernel driver is currently loaded in kernel address space, but its backing .sys binary has already been deleted from disk — classic anti-forensic behavior used by cheat loaders and HWID spoofers.'
+    },
+    {
+        slug: 'driver-without-service',
+        title: 'Loaded Kernel Driver Without Matching SCM Service',
+        severity: 'detection',
+        artifact: 'EnumDeviceDrivers vs HKLM\\SYSTEM\\CurrentControlSet\\Services',
+        body: 'A running kernel driver has no corresponding Service Control Manager registration entry, indicating either manual loading or deliberate deletion of its service registry key after start.'
+    },
+    {
+        slug: 'boot-driver-override',
+        title: 'Boot-Start Driver Override Detected',
+        severity: 'detection',
+        artifact: 'HKLM\\SYSTEM\\CurrentControlSet\\Services (Start = 0 Boot Drivers)',
+        body: 'Flags non-standard or untrusted drivers configured with Boot-Start (Start=0) so they initialize before anti-cheat kernel drivers.'
     },
     {
         slug: 'vulnerable-driver',
         title: 'Vulnerable Driver Found (BYOVD)',
         severity: 'warning',
-        artifact: 'Amcache.hve, EventLog 7045, Driver Store, Microsoft Vulnerable Driver Blocklist',
-        body: 'A signed driver with known arbitrary kernel read/write vulnerabilities (e.g. iqvw64e.sys, RTCore64.sys, dbutil_2_3.sys) was executed or present on disk. Common prerequisite for manual driver mapping.'
+        artifact: 'Amcache.hve, EventLog 7045, Driver Store, Vulnerable Driver Blocklist',
+        body: 'A signed driver with known arbitrary kernel read/write vulnerabilities (e.g. iqvw64e.sys, RTCore64.sys, dbutil_2_3.sys) was present or executed. Often used as the loader stage for manually mapped cheat drivers.'
     },
     {
-        slug: 'dll-hijack',
-        title: 'DLL Hijacking, Sideloading & DLL Proxying',
+        slug: 'asar-vulnerability',
+        title: 'Discord ASAR Vulnerability / Core Tampering',
         severity: 'detection',
-        artifact: 'Loaded Modules, Export Forwarding Tables, Authenticode Signatures',
-        body: 'Detects unsigned or mismatched DLLs planted inside game or Windows directories to hijack legitimate imports (e.g. version.dll, d3d11.dll, dxgi.dll) or proxy calls to inject cheat payloads.'
+        artifact: 'Discord discord_desktop_core/index.js & app.asar',
+        body: 'Detects unauthorized modifications inside Discord desktop core files used to inject JavaScript cheat loaders or hidden overlay hooks.'
+    },
+
+    // ── Hardware DMA, KMBox, Boot & Hypervisor ─────────────────────────────
+    {
+        slug: 'dma-found',
+        title: 'DMA Card / Spoofed PCIe Firmware Found',
+        severity: 'detection',
+        artifact: 'PCIe Configuration Space, IOMMU / Kernel DMA Protection, Device Manager',
+        body: 'Direct Memory Access (DMA) cards sit in a PCIe/M.2 slot and read game memory externally. SentinelAC inspects PCIe descriptors, firmware spoofing anomalies, and USB-C DMA bridges.'
     },
     {
-        slug: 'fivem-injector',
-        title: 'Game Injector / Loader / Payload Found',
-        severity: 'detection',
-        artifact: 'Prefetch, Amcache, USN Journal, Memory Strings, YARA',
-        body: 'Confirmed signature match against known FiveM, Minecraft, CS2, Fortnite, Rust, R6, or Roblox cheat loaders, .jar clients, .rpf mods, or .bin payloads — even after deletion from disk.'
+        slug: 'kmbox-usb',
+        title: 'KMBox / Arduino / Mouse Emulation USB Found',
+        severity: 'warning',
+        artifact: 'USB HID Descriptors, SetupAPI, Serial VID/PID Tables',
+        body: 'Flags hardware aim-assist bridges (KMBox Net, KMBox B+, Arduino Leonardo/Pro Micro HID spoofs) and onboard mouse macro bridges. Use the Device Hunt link to inspect the exact VID/PID.'
     },
+    {
+        slug: 'possible-hdmi-fuser',
+        title: 'Possible HDMI Fuser (Invalid EDID)',
+        severity: 'warning',
+        artifact: 'HKLM\\SYSTEM\\CurrentControlSet\\Enum\\DISPLAY EDID Blocks',
+        body: 'Monitors reporting malformed EDID headers, non-standard block lengths, or known fuser descriptors are flagged because DMA setups use HDMI fusers to overlay ESP onto the main monitor.'
+    },
+    {
+        slug: 'registry-software-device',
+        title: 'Virtual HID / Mouse Emulation Software Device',
+        severity: 'warning',
+        artifact: 'HKLM\\SYSTEM\\CurrentControlSet\\Enum\\SWD & Virtual Input Drivers',
+        body: 'Flags software-emulated input devices and kernel mouse filter drivers (Interception, vJoy, ViGEm, HidHide, virtual mouse bridges) frequently used by recoil scripts and external aimbots.'
+    },
+    {
+        slug: 'efi-bypass',
+        title: 'Non-Microsoft EFI / UEFI Bootloader Bypass',
+        severity: 'detection',
+        artifact: 'bcdedit /enum firmware, EFI System Partition',
+        body: 'Detects custom or unsigned UEFI firmware boot entries loaded ahead of Windows Boot Manager, commonly used by EFI bootkit cheats and permanent HWID spoofers.'
+    },
+    {
+        slug: 'driver-signing-boot-config',
+        title: 'Driver Signing Enforcement Disabled (BCD)',
+        severity: 'detection',
+        artifact: 'bcdedit /enum {current} (nointegritychecks / debug)',
+        body: 'Windows Boot Configuration Data has integrity checks disabled or kernel debugging enabled, permitting unsigned kernel cheat drivers to load.'
+    },
+    {
+        slug: 'test-signing-enabled',
+        title: 'Windows Test Signing Mode Enabled',
+        severity: 'detection',
+        artifact: 'SystemCodeIntegrityInformation & BCD testsigning=Yes',
+        body: 'Test Signing mode allows self-signed or test-signed kernel drivers to load without a valid EV code-signing certificate.'
+    },
+    {
+        slug: 'core-isolation',
+        title: 'Core Isolation (HVCI) Disabled',
+        severity: 'warning',
+        artifact: 'DeviceGuard / Memory Integrity Registry & Code Integrity State',
+        body: 'Memory Integrity (HVCI) is disabled. While common on some gaming setups for performance, disabling HVCI is frequently required by unsigned cheat drivers and BYOVD mappers.'
+    },
+    {
+        slug: 'secure-boot',
+        title: 'UEFI Secure Boot Disabled',
+        severity: 'warning',
+        artifact: 'UEFI SecureBoot Firmware Variable',
+        body: 'Secure Boot is turned off in UEFI firmware, allowing unsigned EFI bootloaders and bootkit-based cheats to execute prior to Windows.'
+    },
+    {
+        slug: 'hypervisor',
+        title: 'Suspicious / Custom Hypervisor Detected',
+        severity: 'warning',
+        artifact: 'CPUID Hypervisor Vendor Leaf & System Hypervisor Checks',
+        body: 'Flags non-Microsoft hypervisor vendor signatures (beyond standard Windows 11 Hyper-V/WSL2/VBS) that can be used to hide cheat memory from anti-cheat inspection.'
+    },
+    {
+        slug: 'virtual-machine',
+        title: 'Virtual Machine Environment Detected',
+        severity: 'warning',
+        artifact: 'Win32_ComputerSystem, BIOS/Motherboard Vendor Strings',
+        body: 'Indicates the scan ran inside a virtualized guest (VMware, VirtualBox, QEMU/KVM) rather than bare-metal hardware.'
+    },
+
+    // ── Anti-Forensics, Log Cleaning & Persistence ─────────────────────────
     {
         slug: 'dps-erased',
         title: 'DPS Execution Record Erased / Zeroed',
         severity: 'detection',
-        artifact: 'Diagnostic Policy Service (DPS) Memory & SRUDB',
-        body: 'DPS records executed PE filenames and compilation timestamps in memory. Zeroed filename characters or patched records indicate active memory cleaning designed to hide a cheat execution.'
+        artifact: 'Diagnostic Policy Service (DPS) Memory & PE Timestamps',
+        body: 'DPS records executed PE filenames and link timestamps in memory. Zeroed filename characters or patched entries indicate active memory cleaning designed to erase a cheat execution.'
     },
     {
         slug: 'srum-tamper',
-        title: 'SRUM Database Cleaned / Header Patched',
+        title: 'SRUM Database Cleaned / Missing / Header Patched',
         severity: 'detection',
         artifact: 'C:\\Windows\\System32\\sru\\SRUDB.dat & ESE Transaction Logs',
-        body: 'System Resource Usage Monitor tracks application execution and network bytes. Missing transaction logs, patched headers, or removed app records indicate deliberate anti-forensic cleaning.'
+        body: 'System Resource Usage Monitor tracks application execution and network usage. Missing SRUDB.dat, abnormally tiny reset databases, or missing transaction logs indicate deliberate cleaning.'
     },
     {
         slug: 'usn-journal-cleared',
         title: 'USN Journal Modified, Cleared or Switched Off',
         severity: 'detection',
-        artifact: 'NTFS $Extend\\$UsnJrnl:$J & $MFT',
-        body: 'The NTFS Update Sequence Number Journal logs file creations, renames, and deletions. Clearing the journal (fsutil usn deletejournal), disabling it, or introducing sequence gaps since logon is a high-confidence anti-forensic indicator.'
+        artifact: 'NTFS $Extend\\$UsnJrnl:$J (FSCTL_QUERY_USN_JOURNAL)',
+        body: 'The NTFS Update Sequence Number Journal logs file creations, renames, and deletions. Deleting or disabling the journal via fsutil is a high-confidence anti-forensic indicator.'
+    },
+    {
+        slug: 'usn-journal-size-modified',
+        title: 'USN Journal Size Shrunk Below Normal Threshold',
+        severity: 'warning',
+        artifact: 'NTFS USN Journal MaximumSize (< 8 MB)',
+        body: 'The NTFS USN Journal maximum size was shrunk below 8 MB, causing Windows to overwrite deletion history rapidly and hide recently deleted cheat files.'
+    },
+    {
+        slug: 'usn-journal-state',
+        title: 'USN Journal State Anomaly',
+        severity: 'warning',
+        artifact: 'NTFS USN Journal Metadata & Journal ID',
+        body: 'Reports an unexpected USN Journal state or recently recreated Journal ID compared to Windows install and boot timestamps.'
+    },
+    {
+        slug: 'usn-bypass-folder-found',
+        title: 'USN Bypass Folder Mount Detected',
+        severity: 'detection',
+        artifact: 'Win32_Volume Mounted Folder Paths',
+        body: 'A separate volume is mounted directly inside an NTFS folder path rather than a drive letter — a known bypass technique used to hide cheat files from standard drive-letter scanners.'
+    },
+    {
+        slug: 'letterless-volume',
+        title: 'Mounted Letterless Volume Found',
+        severity: 'warning',
+        artifact: 'Win32_Volume & Disk Partition Table',
+        body: 'Detects active non-system volumes mounted without an assigned drive letter, commonly created via diskpart/VHDX to conceal cheat folders.'
+    },
+    {
+        slug: 'file-fat-drive-modified',
+        title: 'Recent Executable Modified On FAT32 / exFAT Drive',
+        severity: 'warning',
+        artifact: 'Removable / FAT32 / exFAT Volumes',
+        body: 'FAT32 and exFAT volumes lack an NTFS USN Journal. Running or modifying executables on FAT drives shortly before a screenshare is a classic anti-forensic bypass.'
+    },
+    {
+        slug: 'sus-ads',
+        title: 'Hidden NTFS Alternate Data Stream (ADS)',
+        severity: 'detection',
+        artifact: 'NTFS FindFirstStreamW (Non-Zone.Identifier Streams)',
+        body: 'An executable or payload was found hidden inside an NTFS Alternate Data Stream attached to an innocent host file.'
+    },
+    {
+        slug: 'junction-deleted',
+        title: 'Suspicious Directory Junction / Reparse Point',
+        severity: 'warning',
+        artifact: 'NTFS FileAttributes.ReparsePoint',
+        body: 'Detects NTFS directory junctions or symbolic links pointing to missing/deleted targets or redirecting game/temp paths to conceal cheat files.'
     },
     {
         slug: 'bam-cleaned',
         title: 'BAM / DAM Registry Keys Cleaned',
         severity: 'warning',
         artifact: 'HKLM\\SYSTEM\\CurrentControlSet\\Services\\bam\\State\\UserSettings',
-        body: 'Background Activity Moderator records full paths and timestamps of executed binaries. Deleted or truncated BAM keys since logon suggest a cleaner ran.'
+        body: 'Background Activity Moderator records executed paths and timestamps. Deleted or wiped BAM keys since logon suggest a trace cleaner ran.'
+    },
+    {
+        slug: 'pca-cleaned',
+        title: 'Program Compatibility Assistant (PCA) Artifacts Wiped',
+        severity: 'warning',
+        artifact: 'C:\\Windows\\appcompat\\pca\\PcaAppLaunchDic.txt',
+        body: 'Windows PCA records executed programs in PcaAppLaunchDic.txt. Missing, empty, or read-only PCA logs can indicate anti-forensic tampering.'
+    },
+    {
+        slug: 'windowsdb-cleaned',
+        title: 'Windows Search Database (Windows.db) Absent / Reset',
+        severity: 'info',
+        artifact: 'C:\\ProgramData\\Microsoft\\Search\\Data\\Applications\\Windows\\Windows.db',
+        body: 'Informational check on Windows Search index presence. Note that Windows 11 24H2 or systems with Windows Search disabled legitimately omit Windows.db; correlate with other cleaner flags.'
+    },
+    {
+        slug: 'run-history-cleared',
+        title: 'RunMRU Execution History Empty / Cleared',
+        severity: 'info',
+        artifact: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RunMRU',
+        body: 'The Win+R Run dialog MRU history is empty. Benign on fresh accounts or users who never use Win+R; evaluate alongside BAM/USN/EventLog findings.'
+    },
+    {
+        slug: 'prefetch-duplicate-hash',
+        title: 'Prefetch Read-Only / Zero-Byte / Tampered Entries',
+        severity: 'warning',
+        artifact: 'C:\\Windows\\Prefetch\\*.pf',
+        body: 'Flags read-only, zero-byte, or tampered Prefetch files designed to prevent Windows from recording recent binary executions.'
+    },
+    {
+        slug: 'prefetch-folder-not-present',
+        title: 'Prefetch Disabled Or Folder Missing',
+        severity: 'warning',
+        artifact: 'C:\\Windows\\Prefetch & EnablePrefetcher Registry Value',
+        body: 'Prefetch is disabled (EnablePrefetcher=0) or the Prefetch directory is missing/empty, removing a primary Windows execution history source.'
+    },
+    {
+        slug: 'eventlog-readonly',
+        title: 'Windows EventLog Files Set Read-Only Or Tampered',
+        severity: 'detection',
+        artifact: 'C:\\Windows\\System32\\winevt\\Logs\\*.evtx',
+        body: 'Setting EVTX files read-only or clearing Security/System event logs (Event ID 1102 / 104) prevents Windows from logging service installs and process activity.'
+    },
+    {
+        slug: 'debugged-service-frozen',
+        title: 'Critical Forensic Service Frozen / Suspended',
+        severity: 'detection',
+        artifact: 'EventLog, DPS, SysMain, DiagTrack, PcaSvc Thread States',
+        body: 'All threads of a critical Windows telemetry/forensic service are suspended (frozen via Process Hacker / debugger bypass) so new executions are never logged.'
+    },
+    {
+        slug: 'defender-driver-start',
+        title: 'Windows Defender Kernel Filter Driver Disabled',
+        severity: 'warning',
+        artifact: 'HKLM\\SYSTEM\\CurrentControlSet\\Services\\WdFilter / WdNisDrv / WinDefend',
+        body: 'Windows Defender filter services have been disabled via registry/tamper tools, frequently performed before dropping unsigned cheat binaries.'
     },
     {
         slug: 'spoofed-install-date',
         title: 'Spoofed Windows Install Date / Time Stomping',
         severity: 'warning',
-        artifact: 'HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\InstallDate vs $MFT',
-        body: 'HWID spoofers and cleaners modify system install dates or file timestamps (time stomping) to evade correlation. SentinelAC compares registry dates against NTFS $MFT and EventLog records.'
+        artifact: 'Registry InstallDate vs NTFS $MFT Creation Timestamp',
+        body: 'HWID spoofers and cleaners modify system install dates or file timestamps. SentinelAC compares registry InstallDate against NTFS root creation timestamps.'
+    },
+    {
+        slug: 'time-change',
+        title: 'System Clock Changed Recently',
+        severity: 'warning',
+        artifact: 'Windows Security / System EventLog (Event ID 4616 / Kernel-General 1)',
+        body: 'The system clock was manually altered around the scan window — a technique used to backdate Prefetch, USN, and file modification timestamps before running a cheat.'
+    },
+    {
+        slug: 'uac-bypass',
+        title: 'UAC Bypass Registry Hijack Detected',
+        severity: 'detection',
+        artifact: 'HKCU\\Software\\Classes\\ms-settings\\Shell\\Open\\command & fodhelper/eventvwr',
+        body: 'Flags active UAC elevation hijack keys used by loaders to gain silent administrator privileges without triggering a UAC prompt.'
+    },
+    {
+        slug: 'com-hijack',
+        title: 'HKCU COM CLSID InprocServer32 Hijack',
+        severity: 'detection',
+        artifact: 'HKCU\\Software\\Classes\\CLSID\\*\\InprocServer32',
+        body: 'Detects user-level COM hijacks pointing standard Windows CLSIDs to custom DLLs for stealth persistence or injection.'
+    },
+    {
+        slug: 'extension-handler-bypass',
+        title: 'Modified File Extension Handler (.reg / .cpl / .msi)',
+        severity: 'detection',
+        artifact: 'HKCU\\Software\\Classes (regfile, cplfile, exefile handlers)',
+        body: 'Detects hijacked shell command handlers used to execute payloads or block forensic tools.'
+    },
+    {
+        slug: 'suspicious-wmi',
+        title: 'Suspicious WMI Permanent Event Subscription',
+        severity: 'detection',
+        artifact: 'root\\subscription CommandLineEventConsumer / ActiveScriptEventConsumer',
+        body: 'Flags permanent WMI consumers configured to launch scripts or binaries automatically at boot or trigger events.'
+    },
+    {
+        slug: 'fake-certificate',
+        title: 'Fake / Self-Signed Imposter Root Certificate',
+        severity: 'detection',
+        artifact: 'CurrentUser\\Root & LocalMachine\\Root Certificate Store',
+        body: 'Flags self-signed or user-installed root certificates impersonating Microsoft, NVIDIA, Intel, Valve, BattlEye, EasyAntiCheat, or Riot Games used by certificate spoofers.'
+    },
+
+    // ── PowerShell, Scripts, Network & Aux Artifacts ───────────────────────
+    {
+        slug: 'powershell-exploit-found',
+        title: 'PowerShell Logging Disabled Or Obfuscated Command',
+        severity: 'detection',
+        artifact: 'PowerShell/Operational Channel & ConsoleHost_history.txt',
+        body: 'Detects disabled PowerShell Operational logging or encoded/obfuscated PowerShell commands invoking downloaders, bypasses, or trace cleaners.'
+    },
+    {
+        slug: 'powershell-logsize',
+        title: 'PowerShell Operational Log MaxSize Shrunk',
+        severity: 'warning',
+        artifact: 'WINEVT PowerShell/Operational MaxSize (< 1 MB)',
+        body: 'The PowerShell Operational event log size limit was reduced below 1 MB so recent script executions quickly roll out of the log.'
+    },
+    {
+        slug: 'powershell-profile-found',
+        title: 'PowerShell Auto-Run Profile Script Present',
+        severity: 'warning',
+        artifact: 'Documents\\WindowsPowerShell\\Microsoft.PowerShell_profile.ps1',
+        body: 'A PowerShell profile script exists and automatically executes whenever a PowerShell session starts. Inspect its contents for hidden loaders or aliases.'
     },
     {
         slug: 'script-execution',
-        title: 'Suspicious .bat / .cmd / .ps1 / .ahk / .py / .vbs Script',
+        title: 'Suspicious Script Execution Detected',
         severity: 'warning',
-        artifact: 'PowerShell ConsoleHost_history, EventLog 4104, Prefetch, USN Journal',
-        body: 'Flags obfuscated PowerShell commands (auto-decoded), PowerShell profile hijacks, batch cleaners, AutoHotkey recoil scripts, or Python/JS/Ruby injectors.'
+        artifact: 'PowerShell History, Prefetch, Recent Files, USN Journal',
+        body: 'Flags recent execution of automation or cleaner scripts (.bat, .cmd, .ps1, .vbs, .ahk, .py) around the screenshare window.'
     },
     {
-        slug: 'core-isolation',
-        title: 'Core Isolation (HVCI) / Secure Boot / UEFI Checks',
+        slug: 'bat-cmd-executed',
+        title: 'Executed / Recent .bat or .cmd Script',
         severity: 'warning',
-        artifact: 'SystemCodeIntegrityInformation, UEFI Firmware Variables, TPM',
-        body: 'Disabled HVCI, Secure Boot, or enabled Test Signing / Kernel Debugging lowers kernel protection and is frequently required by unsigned cheat drivers and EFI bootkits.'
+        artifact: 'Recent Folder, Prefetch, Command History',
+        body: 'A batch script (.bat/.cmd) was recently executed or opened. Batch files are frequently used to run trace cleaners, spoofers, or service stoppers.'
+    },
+    {
+        slug: 'ahk-bypass-script',
+        title: 'AutoHotkey (.ahk) Script Found',
+        severity: 'warning',
+        artifact: 'Recent Files, Running Processes, Script Directories',
+        body: 'AutoHotkey scripts are commonly used for recoil control, rapid-fire macros, and triggerbots. Inspect the .ahk file contents.'
+    },
+    {
+        slug: 'python-not-found',
+        title: 'Recent Python Script Executed',
+        severity: 'warning',
+        artifact: 'Recent Files & Python Execution Traces',
+        body: 'A Python (.py) script was recently executed or referenced. Review whether it is legitimate dev work or a recoil/colorbot/memory script.'
+    },
+    {
+        slug: 'java-file-launched',
+        title: 'Java / JavaScript File Launched',
+        severity: 'warning',
+        artifact: 'Recent Files, javaw.exe Arguments, Script History',
+        body: 'A .jar or .js file was recently launched. For Minecraft screenshares, verify .jar hashes and check for external autoclickers or hacked clients.'
+    },
+    {
+        slug: 'imgui-file',
+        title: 'Cheat ImGUI Configuration File Found (imgui.ini)',
+        severity: 'warning',
+        artifact: 'User Folders, Game Directories, Temp Paths (imgui.ini)',
+        body: 'Many internal and external game cheats render menus using Dear ImGui, leaving behind imgui.ini window layout files containing cheat menu titles.'
+    },
+    {
+        slug: 'suspicious-crashed-file',
+        title: 'Crash Dump From Suspicious / Unstable Binary',
+        severity: 'warning',
+        artifact: 'LocalAppData\\CrashDumps\\*.dmp',
+        body: 'Windows Error Reporting created a .dmp crash dump for a game or unknown executable — often left behind when an injector or internal cheat crashes.'
+    },
+    {
+        slug: 'file-transferred-anydesk',
+        title: 'AnyDesk Remote Transfer / Session Detected',
+        severity: 'warning',
+        artifact: 'AppData\\Roaming\\AnyDesk\\ad.trace',
+        body: 'AnyDesk logs show remote control or file transfer activity around the scan window, which can indicate remote cheat delivery or paid bypass setup.'
+    },
+    {
+        slug: 'network-path',
+        title: 'UNC Network Share Path Visited',
+        severity: 'warning',
+        artifact: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MountPoints2',
+        body: 'Records UNC network paths (\\\\host\\share) accessed from this PC. Cheats are occasionally executed directly from a LAN share or second PC to avoid local disk writes.'
+    },
+    {
+        slug: 'usb-bypass',
+        title: 'USB / Removable Media Bypass Activity',
+        severity: 'warning',
+        artifact: 'USBSTOR, MountPoints2, SetupAPI, Removable Drive Traces',
+        body: 'Indicates executables were launched from a removable USB drive that was subsequently disconnected prior to the screenshare.'
     },
     {
         slug: 'device-removed',
         title: 'USB / Storage Device Removed Before or After Logon',
         severity: 'info',
-        artifact: 'USBSTOR, SetupAPI, MountPoints2, Letterless Volumes',
-        body: 'Shows external drives or HID devices disconnected around the scan window — commonly used when players run cheats directly off a USB stick and unplug it before screenshare.'
+        artifact: 'USBSTOR, SetupAPI, PnP Removal Logs',
+        body: 'Lists external storage or HID devices disconnected around the scan window. Compare the disconnect timestamp against User Logon Time and inspect the VID/PID via Device Hunt.'
+    },
+    {
+        slug: 'different-drive',
+        title: 'File Executed From Secondary / External Drive',
+        severity: 'info',
+        artifact: 'Prefetch, BAM, Amcache Drive Letters',
+        body: 'Notes binaries executed from non-C: volumes (secondary SSDs, USB sticks, or mounted VHDs) to assist timeline review.'
     },
     {
         slug: 'browser-checks',
         title: 'Browser History, Downloads & Cleared History',
         severity: 'info',
-        artifact: 'Chrome, Edge, Brave, Opera, Firefox, Vivaldi SQLite Databases',
-        body: 'Checks download history and known cheat domains (with user consent) and notes if browser SQLite history was wiped immediately prior to the screenshare.'
+        artifact: 'Chrome, Edge, Brave, Opera, Firefox SQLite History',
+        body: 'Notes recently cleared browser SQLite history or relevant download traces immediately prior to the screenshare.'
     },
+
+    // ── Accounts & Baseline System Information ─────────────────────────────
     {
         slug: 'alt-accounts',
-        title: 'Alt Accounts (Steam, Discord, R6, Epic Games)',
+        title: 'Alt Accounts (Discord, Steam, Epic Games)',
         severity: 'info',
-        artifact: 'Steam loginusers.vdf, Discord Local Storage, Ubisoft/Epic Configs',
-        body: 'Lists local platform accounts discovered on the machine to help staff catch ban evasion. R6 entries link directly to Stats.cc.'
+        artifact: 'Discord Local State (Public IDs Only), Steam loginusers.vdf, Launcher Configs',
+        body: 'Lists public platform accounts discovered locally on the machine to help staff identify ban evasion. Discord entries provide a one-click Discord Lookup & Copy ID pill; Steam entries link directly to the SteamID64 profile.'
     },
     {
-        slug: 'yara-pe',
-        title: 'YARA / Disguised PE / Packed Binary / Autoclicker Heuristic',
-        severity: 'detection',
-        artifact: 'PE Headers, Section Entropy, .NET Obfuscator Markers, Win32 Input APIs',
-        body: 'Flags Windows executables disguised under fake/missing extensions (pe_with_not_pe.yar), unsigned VMProtect/Themida/UPX/ConfuserEx packed binaries (obf.yar), and autoclickers combining Win32 input APIs with CPS/jitter strings (clicker.yar). Every flagged file includes its SHA-256 hash with a direct VirusTotal lookup button.'
+        slug: 'minecraft-account',
+        title: 'Minecraft Alt Accounts Found',
+        severity: 'info',
+        artifact: 'launcher_accounts.json, Lunar/Badlion/Prism/Feather Launcher Profiles',
+        body: 'Lists Minecraft usernames and UUIDs found across official and third-party launchers on this PC.'
     },
     {
-        slug: 'unsigned-driver-running',
-        title: 'Unsigned / Deleted / Serviceless Kernel Driver Running',
-        severity: 'detection',
-        artifact: 'EnumDeviceDrivers, GetDeviceDriverFileNameW, Authenticode, SCM Services',
-        body: 'Enumerates every currently loaded kernel driver and flags drivers missing on disk (deleted-driver-running), drivers failing Authenticode verification (unsigned-driver-running), boot-start overrides (boot-driver-override), and drivers without a matching SCM service (driver-without-service).'
+        slug: 'r6-account',
+        title: 'Rainbow Six Siege / Ubisoft Account Found',
+        severity: 'info',
+        artifact: 'Ubisoft Connect Local Settings & Savegame Folders',
+        body: 'Extracts Ubisoft/R6 Siege accounts present on the machine and provides a direct Stats.cc lookup pill on the scan report.'
     },
     {
-        slug: 'driver-signing-boot-config',
-        title: 'Driver Signing Bypass / Test Signing / EFI Bootloader',
-        severity: 'detection',
-        artifact: 'bcdedit /enum {current}, bcdedit /enum firmware, SystemCodeIntegrityInformation',
-        body: 'Detects BCD nointegritychecks=Yes, testsigning=Yes, kernel debug=Yes, and non-Microsoft EFI firmware boot paths used by bootkits and EFI cheats.'
-    },
-    {
-        slug: 'asar-vulnerability',
-        title: 'Discord ASAR Vulnerability Bypass',
-        severity: 'detection',
-        artifact: 'Discord discord_desktop_core/index.js',
-        body: 'Detects tampering in Discord core index.js used to inject JavaScript cheat loaders or credential/overlay hooks via Discord ASAR loading.'
-    },
-    {
-        slug: 'uac-bypass',
-        title: 'UAC Bypass / COM Hijack / Extension Handler / WMI Persistence',
-        severity: 'detection',
-        artifact: 'HKCU\\Software\\Classes\\ms-settings, CLSID, regfile/cplfile, root\\subscription',
-        body: 'Audits fodhelper/eventvwr UAC bypass keys, HKCU COM CLSID InprocServer32 hijacks, modified .reg/.cpl/.msi handlers, and permanent WMI CommandLineEventConsumer subscriptions.'
-    },
-    {
-        slug: 'fake-certificate',
-        title: 'Fake / Self-Signed Imposter Certificate',
-        severity: 'detection',
-        artifact: 'CurrentUser\\Root Certificate Store',
-        body: 'Flags self-signed or user-installed root certificates impersonating Microsoft, NVIDIA, Intel, Valve, BattlEye, EasyAntiCheat, or Riot Games used by certificate spoofers.'
-    },
-    {
-        slug: 'powershell-exploit-found',
-        title: 'PowerShell Logging Disabled / Shrunk / Profile Scripts',
-        severity: 'detection',
-        artifact: 'WINEVT PowerShell/Operational Channel & Microsoft.PowerShell_profile.ps1',
-        body: 'Detects disabled PowerShell Operational logging, shrunk MaxSize (<1 MB), and PowerShell auto-run profile scripts.'
-    },
-    {
-        slug: 'usn-bypass-folder-found',
-        title: 'USN Bypass Folder Mount / Letterless Volume / FAT32 Drive / ADS / Junctions',
-        severity: 'detection',
-        artifact: 'Win32_Volume, NTFS FindFirstStreamW, FileAttributes.ReparsePoint, FAT32 Drives',
-        body: 'Catches volumes mounted inside NTFS folders (USN bypass), mounted letterless volumes, recently modified executables on FAT32/exFAT drives, hidden NTFS Alternate Data Streams (ADS), and directory junctions.'
-    },
-    {
-        slug: 'prefetch-duplicate-hash',
-        title: 'Prefetch Missing / Disabled / Read-Only / Duplicate Hash Bypass',
-        severity: 'warning',
-        artifact: 'C:\\Windows\\Prefetch\\*.pf & PrefetchParameters',
-        body: 'Detects missing Prefetch folder, EnablePrefetcher=0, Read-Only or zero-byte .pf files, and duplicate 8-char Prefetch hashes across differently named executables.'
-    },
-    {
-        slug: 'eventlog-readonly',
-        title: 'EventLog Read-Only / Debugged Frozen Service / Defender Driver Disabled',
-        severity: 'detection',
-        artifact: 'winevt\\Logs\\*.evtx, Service Threads, WdFilter/WdNisDrv/WinDefend',
-        body: 'Flags Read-Only EVTX log files, critical forensic services with all threads suspended (frozen by a debugger/bypass), and disabled Windows Defender kernel filter drivers.'
-    },
-    {
-        slug: 'possible-hdmi-fuser',
-        title: 'HDMI Fuser (Invalid EDID) / Virtual HID Software Devices',
-        severity: 'warning',
-        artifact: 'Enum\\DISPLAY EDID Blocks & Enum\\SWD Virtual Devices',
-        body: 'Flags monitors reporting invalid EDID lengths or known fuser identifiers, plus virtual HID/mouse drivers (Interception, vJoy, ViGEm, HidHide, KMBox).'
-    },
-    {
-        slug: 'virtual-machine',
-        title: 'Virtual Machine / Custom Hypervisor / ImGUI / CrashDumps / AnyDesk',
-        severity: 'warning',
-        artifact: 'Win32_ComputerSystem, imgui.ini, LocalAppData\\CrashDumps, AnyDesk ad.trace',
-        body: 'Detects VM/hypervisor execution, cheat ImGUI configuration files, crash dumps from unstable injectors, AnyDesk file transfers, WindowsDB/PCA/RunMRU wiping, and UNC network paths.'
+        slug: 'process-start-times',
+        title: 'Critical Process Start Times',
+        severity: 'info',
+        artifact: 'Explorer, Lsass, DPS, EventLog, PcaSvc, SysMain & Game Process Start Times',
+        body: 'Baseline process start timestamps. If Explorer, DPS, EventLog, or SysMain started significantly AFTER PC Start / User Logon Time, it indicates a service restart used to flush in-memory execution traces.'
     },
     {
         slug: 'system-info',
         title: 'System Information & Baseline Timestamps',
         severity: 'info',
-        artifact: 'OS Version, Boot Time, Logon Time, Process Start Times, Serials',
-        body: 'Provides the timeline baseline for evaluating every other finding. Always compare finding timestamps against PC Start Time and User Logon Time.'
+        artifact: 'OS Version, Boot Time, Logon Time, Install Date, Serial Number, VPN Status',
+        body: 'Provides the authoritative timeline baseline for evaluating every other finding. Always compare finding timestamps against PC Start Time and User Logon Time.'
+    },
+    {
+        slug: 'general',
+        title: 'General Forensic Finding',
+        severity: 'info',
+        artifact: 'SentinelAC Forensic Engine & Custom Staff Rules',
+        body: 'Catch-all reference for custom staff rules or informational telemetry entries without a specialized documentation slug.'
     }
 ];
 
-function renderDocs(filter = '') {
-    const q = filter.trim().toLowerCase();
-    const list = DOCS.filter((d) => !q || (d.title + d.artifact + d.body + d.slug).toLowerCase().includes(q));
-    document.getElementById('docs-list').innerHTML = list.map((d) => {
+const esc = window.SentinelUI.esc;
+let activeSev = '';
+let activeQuery = '';
+
+function updateCounts() {
+    document.getElementById('cnt-all').textContent = DOCS.length;
+    document.getElementById('cnt-det').textContent = DOCS.filter((d) => d.severity === 'detection').length;
+    document.getElementById('cnt-warn').textContent = DOCS.filter((d) => d.severity === 'warning').length;
+    document.getElementById('cnt-info').textContent = DOCS.filter((d) => d.severity === 'info').length;
+}
+
+function renderDocs() {
+    const q = activeQuery.trim().toLowerCase();
+    const list = DOCS.filter((d) => {
+        if (activeSev && d.severity !== activeSev) return false;
+        if (!q) return true;
+        return `${d.title} ${d.artifact} ${d.body} ${d.slug}`.toLowerCase().includes(q);
+    });
+
+    const container = document.getElementById('docs-list');
+    if (!list.length) {
+        container.innerHTML = '<div class="panel"><div class="panel-body text-muted">No documentation entries match your filter.</div></div>';
+        return;
+    }
+
+    container.innerHTML = list.map((d) => {
         const badgeClass = d.severity === 'detection' ? 'xs-status-detection' : d.severity === 'warning' ? 'xs-status-warning' : 'xs-status-info';
         const label = d.severity === 'detection' ? 'Detection' : d.severity === 'warning' ? 'Warning' : 'Info';
         return `
-            <article class="doc-entry" id="${d.slug}">
+            <article class="doc-entry" id="${esc(d.slug)}">
                 <div class="doc-entry-head">
-                    <h3>${d.title}</h3>
+                    <h3>${esc(d.title)}</h3>
                     <span class="xs-status ${badgeClass}">${label}</span>
                 </div>
-                <p class="text-secondary">${d.body}</p>
-                <div class="doc-meta"><i class="fas fa-microscope"></i> Artifacts: ${d.artifact} &middot; Anchor: #${d.slug}</div>
+                <p class="text-secondary">${esc(d.body)}</p>
+                <div class="doc-meta">
+                    <span><i class="fas fa-microscope"></i> Artifacts: ${esc(d.artifact)}</span>
+                    <span><i class="fas fa-hashtag"></i> ${esc(d.slug)}</span>
+                </div>
             </article>
         `;
     }).join('');
 }
 
-document.getElementById('doc-search').addEventListener('input', (e) => renderDocs(e.target.value));
+document.querySelectorAll('.xs-filter[data-sev]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.xs-filter[data-sev]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        activeSev = btn.dataset.sev || '';
+        renderDocs();
+    });
+});
+
+document.getElementById('doc-search').addEventListener('input', (e) => {
+    activeQuery = e.target.value;
+    renderDocs();
+});
+
+function scrollToHash() {
+    const hash = window.location.hash.replace(/^#/, '');
+    if (!hash) return;
+    const el = document.getElementById(hash);
+    if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('doc-highlight');
+        setTimeout(() => el.classList.remove('doc-highlight'), 2400);
+    }
+}
+
+updateCounts();
 renderDocs();
+scrollToHash();
+window.addEventListener('hashchange', scrollToHash);
 </script>
 </body>
 </html>

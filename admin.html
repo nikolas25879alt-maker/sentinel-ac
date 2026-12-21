@@ -29,51 +29,54 @@
         <a href="changelogs.html">Changelogs</a>
         <a href="admin.html" class="active">Admin Panel</a>
         <div class="nav-buttons">
-            <a href="dashboard.html" class="btn btn-primary btn-sm"><i class="fas fa-terminal"></i> Dashboard</a>
+            <a href="dashboard.html" class="btn btn-primary btn-sm"><i class="fas fa-terminal"></i> Staff Dashboard</a>
         </div>
     </div>
 </nav>
 
 <main class="lp-main">
+    <div class="lp-crumbs"><a href="index.html">Home</a> <span>/</span> <span>Admin Panel</span></div>
+
     <div class="xs-head">
         <div>
             <div class="xs-title">
                 <h1><i class="fas fa-crown text-accent"></i> Admin Panel</h1>
-                <span class="chip chip-accent" id="admin-status">Loading...</span>
+                <span class="chip chip-warn" id="admin-status">Checking Auth...</span>
             </div>
-            <p class="xs-sub">Bulk-import string/YARA/Amcache rules, manage saved scans, and inspect audit logs using your Admin Token.</p>
+            <p class="xs-sub">Live telemetry KPIs, bulk <code>Name:::Pattern</code> rule importer, saved scan management, and filterable audit logs.</p>
         </div>
         <div class="xs-actions">
+            <button type="button" class="btn btn-sm" id="btn-admin-logout" hidden><i class="fas fa-right-from-bracket"></i> Sign Out</button>
             <button type="button" class="btn btn-sm" id="btn-refresh-admin"><i class="fas fa-rotate"></i> Refresh</button>
         </div>
     </div>
 
-    <div class="xs-banner" id="admin-error" hidden>
+    <div class="xs-banner xs-banner-danger" id="admin-error" hidden>
         <i class="fas fa-lock"></i>
-        <div id="admin-error-text"></div>
+        <div id="admin-error-text" style="flex: 1;"></div>
     </div>
 
     <section class="xs-verdict" style="margin-bottom: 24px;">
         <div class="xs-verdict-grid">
-            <div class="xs-tile">
-                <span class="xs-tile-label">Active PINs</span>
+            <div class="xs-tile xs-tile-accent">
+                <span class="xs-tile-label"><span class="xs-dot"></span> Active PINs</span>
                 <span class="xs-tile-value" id="kpi-active">0</span>
-                <span class="xs-tile-hint">Waiting / Scanning</span>
+                <span class="xs-tile-hint">Waiting / Scanning live</span>
             </div>
             <div class="xs-tile">
-                <span class="xs-tile-label">Total Scans</span>
+                <span class="xs-tile-label"><span class="xs-dot"></span> Total Scans</span>
                 <span class="xs-tile-value" id="kpi-scans">0</span>
-                <span class="xs-tile-hint"><span id="kpi-flagged">0</span> flagged</span>
+                <span class="xs-tile-hint"><span id="kpi-flagged">0</span> flagged reports</span>
             </div>
             <div class="xs-tile xs-tile-detection">
                 <span class="xs-tile-label"><span class="xs-dot"></span> Detections Caught</span>
                 <span class="xs-tile-value" id="kpi-detections">0</span>
                 <span class="xs-tile-hint">Confirmed evidence</span>
             </div>
-            <div class="xs-tile">
-                <span class="xs-tile-label">Cloud Custom Rules</span>
+            <div class="xs-tile xs-tile-info">
+                <span class="xs-tile-label"><span class="xs-dot"></span> Cloud Custom Rules</span>
                 <span class="xs-tile-value" id="kpi-rules">0</span>
-                <span class="xs-tile-hint">+ 1,100+ built-in EXE rules</span>
+                <span class="xs-tile-hint">Enabled rules synced on PIN verify</span>
             </div>
         </div>
     </section>
@@ -81,11 +84,12 @@
     <section class="panel" id="bulk-rules">
         <div class="panel-head">
             <h2><i class="fas fa-file-import text-accent"></i> Bulk Rule Importer (Name:::Pattern)</h2>
+            <span class="chip" id="bulk-line-count">0 lines ready</span>
         </div>
         <div class="panel-body">
-            <div class="card-grid-3" style="margin-bottom:12px;">
-                <div class="field" style="margin:0;">
-                    <label>Rule Type</label>
+            <div class="card-grid-3" style="margin-bottom: 12px;">
+                <div class="field" style="margin: 0;">
+                    <label for="bulk-type">Rule Type</label>
                     <select class="select" id="bulk-type">
                         <option value="string">Memory String (Name:::Pattern)</option>
                         <option value="amcache_hash">Amcache SHA-1 Hashes</option>
@@ -93,8 +97,8 @@
                         <option value="yara">YARA / Pattern Rules</option>
                     </select>
                 </div>
-                <div class="field" style="margin:0;">
-                    <label>Target Process</label>
+                <div class="field" style="margin: 0;">
+                    <label for="bulk-target">Target Process</label>
                     <select class="select" id="bulk-target">
                         <option value="DPS">DPS</option>
                         <option value="PcaSvc">PcaSvc</option>
@@ -106,8 +110,8 @@
                         <option value="any">Any / Global</option>
                     </select>
                 </div>
-                <div class="field" style="margin:0;">
-                    <label>Severity</label>
+                <div class="field" style="margin: 0;">
+                    <label for="bulk-sev">Severity</label>
                     <select class="select" id="bulk-sev">
                         <option value="detection">Detection (High)</option>
                         <option value="warning">Warning (Medium)</option>
@@ -115,22 +119,33 @@
                 </div>
             </div>
             <div class="field">
-                <label>Paste Rules (one per line, format: <code>Cheat Name:::pattern</code>)</label>
-                <textarea class="textarea" id="bulk-lines" style="min-height:130px;" placeholder="Gosth Loader:::!2023/01/22:01:40:53!0!&#10;Susano DLL:::yachtquilleggplant.dll"></textarea>
+                <label for="bulk-lines">Paste Rules (one per line, format: <code>Cheat Name:::pattern</code>)</label>
+                <textarea class="textarea" id="bulk-lines" style="min-height: 130px;" placeholder="Gosth Loader:::!2023/01/22:01:40:53!0!&#10;Susano DLL:::yachtquilleggplant.dll"></textarea>
             </div>
-            <button type="button" class="btn btn-primary" id="btn-bulk-import"><i class="fas fa-upload"></i> Import Rules To Cloudflare D1</button>
-            <span id="bulk-status" class="text-muted" style="font-size:12px;margin-left:12px;"></span>
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-primary" id="btn-bulk-import"><i class="fas fa-upload"></i> Import Rules To Cloudflare D1</button>
+                <span id="bulk-status" class="text-muted" style="font-size: 12px;"></span>
+            </div>
         </div>
     </section>
 
     <div class="card-grid-2">
         <section class="panel">
             <div class="panel-head">
-                <h2><i class="fas fa-trash-can text-accent"></i> Manage Saved Scans</h2>
+                <h2><i class="fas fa-trash-can text-accent"></i> Manage Saved Scans <span class="xs-count" id="admin-scans-count">0</span></h2>
+                <div class="panel-controls">
+                    <input type="search" class="input" id="admin-scan-search" placeholder="Search scans..." style="width: 155px; padding: 5px 9px; font-size: 12px;">
+                    <select class="select" id="admin-scan-verdict" style="width: auto; padding: 5px 8px; font-size: 12px;">
+                        <option value="All">All</option>
+                        <option value="FLAGGED">Flagged</option>
+                        <option value="REVIEW">Review</option>
+                        <option value="CLEAN">Clean</option>
+                    </select>
+                </div>
             </div>
             <div class="table-wrap">
                 <table class="data-table">
-                    <thead><tr><th>Session</th><th>Game</th><th>Verdict</th><th></th></tr></thead>
+                    <thead><tr><th>Session</th><th>Game / Player</th><th>Verdict</th><th></th></tr></thead>
                     <tbody id="admin-scans-body"><tr><td colspan="4" class="text-muted">Loading...</td></tr></tbody>
                 </table>
             </div>
@@ -138,7 +153,13 @@
 
         <section class="panel">
             <div class="panel-head">
-                <h2><i class="fas fa-clock-rotate-left text-accent"></i> Audit Log</h2>
+                <h2><i class="fas fa-clock-rotate-left text-accent"></i> Audit Log <span class="xs-count" id="audit-count">0</span></h2>
+                <div class="panel-controls">
+                    <select class="select" id="audit-action-filter" style="width: auto; padding: 5px 8px; font-size: 12px;">
+                        <option value="All">All Actions</option>
+                    </select>
+                    <input type="search" class="input" id="audit-search" placeholder="Filter log..." style="width: 145px; padding: 5px 9px; font-size: 12px;">
+                </div>
             </div>
             <div class="table-wrap">
                 <table class="data-table">
@@ -150,7 +171,7 @@
     </div>
 </main>
 
-<footer>
+<footer class="footer-compact">
     <div class="footer-bottom">
         <span>&copy; 2026 SentinelAC Admin Panel</span>
         <a href="dashboard.html">Back to Staff Dashboard</a>
@@ -160,21 +181,78 @@
 <script src="js/config.js"></script>
 <script src="js/api.js"></script>
 <script>
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = window.SentinelUI.esc;
+
+let cachedAuditLogs = [];
+let scanSearchDebounce = null;
+
+function renderAuditLogs() {
+    const actionFilter = document.getElementById('audit-action-filter').value;
+    const q = document.getElementById('audit-search').value.trim().toLowerCase();
+    const filtered = cachedAuditLogs.filter((l) => {
+        if (actionFilter !== 'All' && l.action !== actionFilter) return false;
+        if (!q) return true;
+        return `${l.action || ''} ${l.target || ''} ${l.detail || ''} ${l.createdAt || ''}`.toLowerCase().includes(q);
+    });
+    document.getElementById('audit-count').textContent = filtered.length;
+    const aBody = document.getElementById('audit-body');
+    aBody.innerHTML = filtered.length
+        ? filtered.map((l) => `
+            <tr>
+                <td class="mono" style="font-size:11px;white-space:nowrap;">${esc((l.createdAt || '').replace('T', ' ').slice(5, 19))}</td>
+                <td><span class="chip">${esc(l.action)}</span></td>
+                <td class="text-muted" style="font-size:12px;">${esc(l.detail || l.target || '—')}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="3" class="text-muted">No matching audit events.</td></tr>';
+}
+
+function populateAuditActions(logs) {
+    const sel = document.getElementById('audit-action-filter');
+    const prev = sel.value;
+    const actions = [...new Set(logs.map((l) => l.action).filter(Boolean))].sort();
+    sel.innerHTML = '<option value="All">All Actions</option>' +
+        actions.map((a) => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+    if (actions.includes(prev)) sel.value = prev;
+}
+
+async function loadAdminScans() {
+    const scBody = document.getElementById('admin-scans-body');
+    try {
+        const scansRes = await window.SentinelApi.listScans({
+            q: document.getElementById('admin-scan-search').value.trim(),
+            verdict: document.getElementById('admin-scan-verdict').value,
+            limit: 50,
+        });
+        const scans = scansRes.scans || [];
+        document.getElementById('admin-scans-count').textContent = typeof scansRes.total === 'number' ? scansRes.total : scans.length;
+        scBody.innerHTML = scans.length
+            ? scans.map((sc) => `
+                <tr>
+                    <td class="mono"><a href="scan.html?id=${encodeURIComponent(sc.sessionId)}">${esc(sc.sessionId)}</a></td>
+                    <td>
+                        <div class="white" style="font-size:12px;">${esc(sc.game)}</div>
+                        <div class="text-muted" style="font-size:11px;">${esc(sc.playerTag || sc.userName || sc.machineName || '—')}</div>
+                    </td>
+                    <td><span class="chip ${sc.verdict === 'FLAGGED' ? 'chip-danger' : sc.verdict === 'REVIEW' ? 'chip-warn' : 'chip-accent'}">${esc(sc.verdict)}</span></td>
+                    <td><button type="button" class="btn btn-xs btn-danger" data-del-scan="${esc(sc.sessionId)}" title="Delete scan permanently"><i class="fas fa-trash"></i></button></td>
+                </tr>`).join('')
+            : '<tr><td colspan="4" class="text-muted">No matching saved scans.</td></tr>';
+    } catch {
+        scBody.innerHTML = '<tr><td colspan="4" class="text-muted">Unable to load scans.</td></tr>';
+    }
+}
 
 async function loadAdmin() {
     const status = document.getElementById('admin-status');
     const errBox = document.getElementById('admin-error');
+    const logoutBtn = document.getElementById('btn-admin-logout');
     errBox.hidden = true;
 
     try {
-        const [overview, scansRes] = await Promise.all([
-            window.SentinelApi.getAdminOverview(),
-            window.SentinelApi.listScans({ limit: 40 }),
-        ]);
-
+        const overview = await window.SentinelApi.getAdminOverview();
         status.textContent = 'Admin Connected';
         status.className = 'chip chip-accent';
+        logoutBtn.hidden = false;
 
         const st = overview.stats || {};
         document.getElementById('kpi-active').textContent = st.activeSessions ?? 0;
@@ -183,56 +261,81 @@ async function loadAdmin() {
         document.getElementById('kpi-detections').textContent = st.totalDetections ?? 0;
         document.getElementById('kpi-rules').textContent = st.activeRules ?? 0;
 
-        const scBody = document.getElementById('admin-scans-body');
-        scBody.innerHTML = (scansRes.scans || []).length
-            ? scansRes.scans.map((sc) => `
-                <tr>
-                    <td class="mono"><a href="scan.html?id=${encodeURIComponent(sc.sessionId)}">${esc(sc.sessionId)}</a></td>
-                    <td>${esc(sc.game)}</td>
-                    <td><span class="chip ${sc.verdict === 'FLAGGED' ? 'chip-danger' : sc.verdict === 'REVIEW' ? 'chip-warn' : 'chip-accent'}">${esc(sc.verdict)}</span></td>
-                    <td><button class="btn btn-sm btn-danger" onclick="delScan('${esc(sc.sessionId)}')"><i class="fas fa-trash"></i></button></td>
-                </tr>`).join('')
-            : '<tr><td colspan="4" class="text-muted">No saved scans yet.</td></tr>';
-
-        const aBody = document.getElementById('audit-body');
-        aBody.innerHTML = (overview.auditLogs || []).length
-            ? overview.auditLogs.map((l) => `
-                <tr>
-                    <td class="mono" style="font-size:11px;">${esc((l.createdAt || '').replace('T', ' ').slice(5, 19))}</td>
-                    <td><span class="chip">${esc(l.action)}</span></td>
-                    <td class="text-muted" style="font-size:12px;">${esc(l.detail || l.target)}</td>
-                </tr>`).join('')
-            : '<tr><td colspan="3" class="text-muted">No audit events recorded yet.</td></tr>';
-    } catch (err) {
+        cachedAuditLogs = overview.auditLogs || [];
+        populateAuditActions(cachedAuditLogs);
+        renderAuditLogs();
+        await loadAdminScans();
+    } catch {
         status.textContent = 'Admin Auth Required';
         status.className = 'chip chip-danger';
+        logoutBtn.hidden = true;
         errBox.hidden = false;
         document.getElementById('admin-error-text').innerHTML =
-            'Sign in with your <strong>Admin Token</strong> in the <a href="dashboard.html">Staff Dashboard</a> first.';
+            'Sign in with your <strong>Admin Token</strong> in the <a href="dashboard.html">Staff Dashboard</a> to access admin controls.';
+        document.getElementById('admin-scans-body').innerHTML = '<tr><td colspan="4" class="text-muted">Authentication required.</td></tr>';
+        document.getElementById('audit-body').innerHTML = '<tr><td colspan="3" class="text-muted">Authentication required.</td></tr>';
     }
 }
 
-window.delScan = async (sid) => {
+document.getElementById('admin-scans-body').addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-del-scan]');
+    if (!btn) return;
+    const sid = btn.dataset.delScan;
     if (!confirm(`Delete scan ${sid} permanently?`)) return;
-    await window.SentinelApi.deleteScan(sid);
-    loadAdmin();
-};
+    btn.disabled = true;
+    try {
+        await window.SentinelApi.deleteScan(sid);
+        window.SentinelUI.toast(`Deleted scan ${sid}`);
+        loadAdmin();
+    } catch (err) {
+        window.SentinelUI.toast(`Delete failed: ${err.message}`, true);
+        btn.disabled = false;
+    }
+});
+
+document.getElementById('bulk-lines').addEventListener('input', (e) => {
+    const count = e.target.value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).length;
+    document.getElementById('bulk-line-count').textContent = `${count} line${count === 1 ? '' : 's'} ready`;
+});
 
 document.getElementById('btn-bulk-import').addEventListener('click', async () => {
     const out = document.getElementById('bulk-status');
+    const lines = document.getElementById('bulk-lines').value;
+    if (!lines.trim()) {
+        out.textContent = 'Paste at least one rule line first.';
+        return;
+    }
     try {
         const res = await window.SentinelApi.bulkImportRules({
             ruleType: document.getElementById('bulk-type').value,
             targetProcess: document.getElementById('bulk-target').value,
             severity: document.getElementById('bulk-sev').value,
-            lines: document.getElementById('bulk-lines').value,
+            lines,
         });
         document.getElementById('bulk-lines').value = '';
-        out.textContent = `Imported ${res.imported} rules to D1!`;
+        document.getElementById('bulk-line-count').textContent = '0 lines ready';
+        out.textContent = `Imported ${res.imported} rules to Cloudflare D1.`;
+        window.SentinelUI.toast(`Imported ${res.imported} rules`);
         loadAdmin();
     } catch (err) {
         out.textContent = `Import failed: ${err.message}`;
+        window.SentinelUI.toast(`Import failed: ${err.message}`, true);
     }
+});
+
+document.getElementById('admin-scan-verdict').addEventListener('change', loadAdminScans);
+document.getElementById('admin-scan-search').addEventListener('input', () => {
+    clearTimeout(scanSearchDebounce);
+    scanSearchDebounce = setTimeout(loadAdminScans, 260);
+});
+
+document.getElementById('audit-action-filter').addEventListener('change', renderAuditLogs);
+document.getElementById('audit-search').addEventListener('input', renderAuditLogs);
+
+document.getElementById('btn-admin-logout').addEventListener('click', () => {
+    window.SentinelApi.logout();
+    window.SentinelUI.toast('Signed out');
+    loadAdmin();
 });
 
 document.getElementById('btn-refresh-admin').addEventListener('click', loadAdmin);

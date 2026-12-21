@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0a0c0b">
     <meta name="color-scheme" content="dark">
-    <title>SentinelAC — Forensic Screenshare & Anti-Cheat Platform</title>
+    <title>SentinelAC — Forensic Screenshare &amp; Anti-Cheat Platform</title>
     <meta name="description" content="Enterprise-grade forensic screenshare scanner for FiveM, Minecraft, CS2, Fortnite, Rust, R6, and Roblox. Powered by Cloudflare Workers with zero Discord webhooks.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="css/core.css">
     <link rel="stylesheet" href="css/app.css">
 </head>
-<body>
+<body class="has-hero-glow">
 
 <nav class="navbar">
     <a href="index.html" class="nav-brand">
@@ -38,7 +38,7 @@
 <main class="lp-main">
     <section class="hero-wrap">
         <div>
-            <span class="eyebrow"><i class="fas fa-bolt"></i> Version 3.7.1 &middot; Cloudflare Workers Edge Backend</span>
+            <span class="eyebrow"><i class="fas fa-bolt"></i> Version 4.0.0 &middot; Cloudflare Workers Edge Backend</span>
             <h1>Forensic Anti-Cheat.<br>Zero Webhooks. Zero Blindspots.</h1>
             <p class="hero-lead">
                 Generate 6-digit PIN sessions from your browser, stream live incremental detections as the scanner runs, and inspect deep Windows forensic artifacts — USN Journal, Amcache, SRUM, DPS, MFT, DMA cards, mapped drivers, and DLL hijacks.
@@ -50,17 +50,17 @@
             </div>
             <div class="stats-strip">
                 <div class="stat-pill">
-                    <span class="stat-pill-icon"><i class="fas fa-radar"></i></span>
+                    <span class="stat-pill-icon"><i class="fas fa-satellite-dish"></i></span>
                     <div>
                         <div class="stat-pill-label">Scans Logged</div>
-                        <div class="stat-pill-value" id="stat-scans">14,820+</div>
+                        <div class="stat-pill-value" id="stat-scans">&mdash;</div>
                     </div>
                 </div>
                 <div class="stat-pill">
                     <span class="stat-pill-icon"><i class="fas fa-bug"></i></span>
                     <div>
                         <div class="stat-pill-label">Cheats Caught</div>
-                        <div class="stat-pill-value" id="stat-detections">3,940+</div>
+                        <div class="stat-pill-value" id="stat-detections">&mdash;</div>
                     </div>
                 </div>
                 <div class="stat-pill">
@@ -76,11 +76,12 @@
         <div class="terminal-preview">
             <div class="terminal-bar">
                 <div class="terminal-dots"><span></span><span></span><span></span></div>
-                <span>sentinel-scanner.exe &mdash; PIN 482910 (Deep Scan)</span>
+                <span>SentinelAC.exe &mdash; PIN 482910 (Deep Scan)</span>
             </div>
             <div class="terminal-body">
                 <div><span class="t-ok">[+]</span> PIN verified via Cloudflare Edge (session <span class="white">9f4c2a1b</span>)</div>
                 <div><span class="t-info">[*]</span> Synced 42 custom YARA / Amcache / Memory rules</div>
+                <div><span class="t-ok">[+]</span> Windows Catalog trust verified &mdash; 0 inbox false flags</div>
                 <div><span class="t-ok">[+]</span> Parsed NTFS $USNJrnl &amp; $MFT (1.42s)</div>
                 <div><span class="t-danger">[!]</span> DETECTION: Manually Mapped Driver in PiDDBCacheTable</div>
                 <div><span class="t-danger">[!]</span> DETECTION: DPS Execution Record Zeroed (10 chars)</div>
@@ -101,7 +102,7 @@
         </div>
         <div class="card-grid-5">
             <div class="card"><h3><i class="fas fa-car text-accent"></i> FiveM</h3><p>RPF cheats, Puremode bypasses, Lua executors, DLL proxies, injected modules.</p></div>
-            <div class="card"><h3><i class="fas fa-cube text-accent"></i> Minecraft</h3><p>1.7.10–1.21 JAR clients, Java Agents, JVMTI attach, javaw.exe memory &amp; DLLs.</p></div>
+            <div class="card"><h3><i class="fas fa-cube text-accent"></i> Minecraft</h3><p>1.7.10&ndash;1.21 JAR clients, Java Agents, JVMTI attach, javaw.exe memory &amp; DLLs.</p></div>
             <div class="card"><h3><i class="fas fa-crosshairs text-accent"></i> CS2</h3><p>Internal &amp; external loaders, kernel mappers, behavioural bypasses, DMA checks.</p></div>
             <div class="card"><h3><i class="fas fa-shield text-accent"></i> Fortnite</h3><p>31+ dedicated checks, EFI/UEFI bootkits, spoofers, DMA &amp; KMBox detection.</p></div>
             <div class="card"><h3><i class="fas fa-radiation text-accent"></i> Rust</h3><p>Recoil scripts, mouse onboard macros, DMA firmware, kernel injectors.</p></div>
@@ -138,7 +139,7 @@
             <div class="card">
                 <div class="card-icon"><i class="fas fa-code"></i></div>
                 <h3>Custom YARA, Strings &amp; Hashes</h3>
-                <p>Staff define custom memory strings (<code>Name:::String</code>), Amcache SHA-1 hashes, MFT patterns, and YARA rules in the dashboard — synced live to scanners on PIN verify.</p>
+                <p>Staff define custom memory strings (<code>Name:::String</code>), Amcache SHA-1 hashes, MFT patterns, and YARA rules in the dashboard &mdash; synced live to scanners on PIN verify.</p>
             </div>
             <div class="card">
                 <div class="card-icon"><i class="fas fa-bolt"></i></div>
@@ -148,7 +149,7 @@
             <div class="card">
                 <div class="card-icon"><i class="fas fa-cloud"></i></div>
                 <h3>Cloudflare Workers + D1 Backend</h3>
-                <p>Zero hardcoded Discord webhooks in your scanner binary. Every PIN is hashed with Web Crypto SHA-256, issued a single-use upload token, and stored in Cloudflare D1.</p>
+                <p>Zero hardcoded Discord webhooks in your scanner binary. Every PIN is hashed with Web Crypto SHA-256, rate-limited against brute force, issued a single-use upload token, and stored in Cloudflare D1.</p>
             </div>
         </div>
     </section>
@@ -169,6 +170,7 @@
             <h4>Platform</h4>
             <div class="footer-links">
                 <a href="dashboard.html">Staff Dashboard</a>
+                <a href="admin.html">Admin Panel</a>
                 <a href="scan.html?demo=1">Example Scan</a>
                 <a href="docs.html">Detection Docs</a>
                 <a href="tools.html">Free Tools</a>
@@ -179,7 +181,8 @@
             <h4>Architecture</h4>
             <div class="footer-links">
                 <a href="dashboard.html#rules">Custom YARA &amp; Strings</a>
-                <a href="dashboard.html#connection">Cloudflare Worker Setup</a>
+                <a href="dashboard.html#connection">Admin Token Setup</a>
+                <a href="admin.html#bulk-rules">Bulk Rule Importer</a>
             </div>
         </div>
     </div>
@@ -201,7 +204,9 @@
             document.getElementById('stat-active').textContent = stats.activeSessions.toLocaleString();
         }
     } catch {
-        // Backend not configured yet — keep clean default showcase numbers
+        document.getElementById('stat-scans').textContent = '14,820+';
+        document.getElementById('stat-detections').textContent = '3,940+';
+        document.getElementById('stat-active').textContent = 'Live';
     }
 })();
 </script>

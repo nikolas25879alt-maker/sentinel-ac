@@ -29,23 +29,25 @@
         <a href="changelogs.html">Changelogs</a>
         <a href="admin.html">Admin Panel</a>
         <div class="nav-buttons">
-            <a href="dashboard.html" class="btn btn-primary btn-sm"><i class="fas fa-terminal"></i> Dashboard</a>
+            <a href="dashboard.html" class="btn btn-primary btn-sm"><i class="fas fa-terminal"></i> Staff Dashboard</a>
         </div>
     </div>
 </nav>
 
 <main class="lp-main">
+    <div class="lp-crumbs"><a href="index.html">Home</a> <span>/</span> <span>Staff Dashboard</span></div>
+
     <div class="xs-head">
         <div>
             <div class="xs-title">
                 <h1>Staff Dashboard</h1>
                 <span class="chip chip-warn" id="conn-badge">Not Signed In</span>
             </div>
-            <p class="xs-sub">Sign in with your Admin Token to generate 6-digit PINs, watch live scans, and sync custom detection rules.</p>
+            <p class="xs-sub">Sign in with your Admin Token to generate 6-digit PINs, watch live scan progress in real time, and sync custom detection rules.</p>
         </div>
         <div class="xs-actions">
             <a href="admin.html" class="btn btn-sm" id="btn-admin-link" hidden><i class="fas fa-crown text-accent"></i> Admin Panel</a>
-            <button type="button" class="btn btn-sm" id="btn-logout" hidden><i class="fas fa-right-from-bracket"></i> Sign Out</button>
+            <button type="button" class="btn btn-sm" id="btn-logout-top" hidden><i class="fas fa-right-from-bracket"></i> Sign Out</button>
             <button type="button" class="btn btn-sm" id="btn-refresh"><i class="fas fa-rotate"></i> Refresh</button>
         </div>
     </div>
@@ -54,18 +56,37 @@
         <div>
             <section class="panel" id="connection">
                 <div class="panel-head">
-                    <h2><i class="fas fa-lock text-accent"></i> Admin Token Sign In</h2>
+                    <h2><i class="fas fa-lock text-accent"></i> Admin Token Auth</h2>
+                    <span class="chip chip-accent" id="conn-card-chip" hidden><i class="fas fa-circle-check"></i> Connected</span>
                 </div>
-                <div class="panel-body">
+
+                <!-- Collapsed connected bar -->
+                <div class="conn-summary" id="conn-collapsed" hidden>
+                    <div class="conn-summary-row">
+                        <span class="text-secondary" style="font-size: 12px;">Authenticated via Bearer token</span>
+                        <span class="chip chip-accent" style="font-size: 11px;">API v4.0</span>
+                    </div>
+                    <div class="conn-host" id="conn-host-display"></div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-sm" id="btn-switch-token" style="flex: 1;"><i class="fas fa-key"></i> Switch Token</button>
+                        <button type="button" class="btn btn-sm btn-danger" id="btn-logout-card"><i class="fas fa-right-from-bracket"></i> Sign Out</button>
+                    </div>
+                </div>
+
+                <!-- Full sign-in form -->
+                <div class="panel-body" id="conn-form">
                     <div class="field">
                         <label for="cfg-api">Cloudflare Worker API URL</label>
                         <input class="input mono" id="cfg-api" placeholder="https://sentinel-ac-api.nikolas25879alt.workers.dev">
                     </div>
                     <div class="field">
                         <label for="cfg-token">Admin Token (ADMIN_TOKEN)</label>
-                        <input class="input mono" type="password" id="cfg-token" placeholder="Enter your ADMIN_TOKEN">
+                        <input class="input mono" type="password" id="cfg-token" placeholder="Enter your ADMIN_TOKEN" autocomplete="off">
                     </div>
-                    <button type="button" class="btn btn-primary" style="width: 100%;" id="btn-save-conn"><i class="fas fa-plug"></i> Connect &amp; Sign In</button>
+                    <div style="display: flex; gap: 8px;">
+                        <button type="button" class="btn btn-primary" style="flex: 1;" id="btn-save-conn"><i class="fas fa-plug"></i> Connect &amp; Sign In</button>
+                        <button type="button" class="btn btn-ghost" id="btn-cancel-switch" hidden>Cancel</button>
+                    </div>
                     <div id="conn-msg" class="text-muted" style="font-size: 12px; margin-top: 8px;"></div>
                 </div>
             </section>
@@ -93,7 +114,7 @@
                     <div class="field">
                         <label for="pin-mode">Scan Depth</label>
                         <select class="select" id="pin-mode">
-                            <option value="deep">Deep Scan (1,100+ Memory Rules + YARA/PE + SHA-256)</option>
+                            <option value="deep">Deep Scan (Full Forensics + YARA/PE + SHA-256)</option>
                             <option value="quick">Quick Scan (~15s Rapid Triage)</option>
                         </select>
                     </div>
@@ -106,7 +127,7 @@
                     <div class="pin-box" id="pin-result" hidden>
                         <div class="text-muted" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;">Give this 6-digit PIN to the player</div>
                         <div class="pin-digits" id="pin-digits">------</div>
-                        <div style="display: flex; gap: 8px; justify-content: center; margin-top: 10px;">
+                        <div style="display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap;">
                             <button type="button" class="btn btn-sm" id="btn-copy-pin"><i class="fas fa-copy"></i> Copy PIN</button>
                             <a class="btn btn-sm btn-primary" id="btn-open-live" href="#"><i class="fas fa-eye"></i> Watch Live</a>
                         </div>
@@ -119,10 +140,11 @@
             <section class="panel">
                 <div class="panel-head">
                     <h2><i class="fas fa-signal text-accent"></i> Active &amp; Recent PIN Sessions</h2>
+                    <span class="chip" id="live-sync-chip" hidden><span class="live-pulse"></span> Auto-refresh 5s</span>
                 </div>
                 <div class="table-wrap">
                     <table class="data-table">
-                        <thead><tr><th>PIN</th><th>Game</th><th>Player</th><th>Status</th><th>Action</th></tr></thead>
+                        <thead><tr><th>PIN</th><th>Game</th><th>Player</th><th>Status / Progress</th><th>Actions</th></tr></thead>
                         <tbody id="sessions-body"><tr><td colspan="5" class="text-muted">Sign in with Admin Token to view PIN sessions.</td></tr></tbody>
                     </table>
                 </div>
@@ -130,13 +152,29 @@
 
             <section class="panel">
                 <div class="panel-head">
-                    <h2><i class="fas fa-file-shield text-accent"></i> Saved Scan Reports</h2>
-                    <select class="select" id="filter-verdict" style="width:auto;padding:4px 8px;font-size:12px;">
-                        <option value="All">All Verdicts</option>
-                        <option value="FLAGGED">Flagged</option>
-                        <option value="REVIEW">Review</option>
-                        <option value="CLEAN">Clean</option>
-                    </select>
+                    <h2><i class="fas fa-file-shield text-accent"></i> Saved Scan Reports <span class="xs-count" id="scans-count">0</span></h2>
+                    <div class="panel-controls">
+                        <input type="search" class="input" id="scan-search" placeholder="Search player, PC, session, finding..." style="width: 210px; padding: 5px 10px; font-size: 12px;">
+                        <select class="select" id="filter-game" style="width: auto; padding: 5px 9px; font-size: 12px;">
+                            <option value="All">All Games</option>
+                            <option>FiveM</option>
+                            <option>Minecraft</option>
+                            <option>Counter-Strike 2</option>
+                            <option>Fortnite</option>
+                            <option>Rust</option>
+                            <option>Rainbow Six Siege</option>
+                            <option>Roblox</option>
+                            <option>Call of Duty</option>
+                            <option>DayZ</option>
+                            <option>Free Fire</option>
+                        </select>
+                        <select class="select" id="filter-verdict" style="width: auto; padding: 5px 9px; font-size: 12px;">
+                            <option value="All">All Verdicts</option>
+                            <option value="FLAGGED">Flagged</option>
+                            <option value="REVIEW">Review</option>
+                            <option value="CLEAN">Clean</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="table-wrap">
                     <table class="data-table">
@@ -149,7 +187,7 @@
             <section class="panel" id="rules">
                 <div class="panel-head">
                     <h2><i class="fas fa-code text-accent"></i> Custom Rules (Synced Live To Scanner)</h2>
-                    <a href="admin.html#bulk-rules" class="btn btn-sm">Bulk Import</a>
+                    <a href="admin.html#bulk-rules" class="btn btn-sm"><i class="fas fa-file-import"></i> Bulk Import</a>
                 </div>
                 <div class="panel-body">
                     <div class="card-grid-2" style="margin-bottom: 12px;">
@@ -197,8 +235,8 @@
                 </div>
                 <div class="table-wrap">
                     <table class="data-table">
-                        <thead><tr><th>Type</th><th>Name</th><th>Target</th><th>Pattern</th><th></th></tr></thead>
-                        <tbody id="rules-body"><tr><td colspan="5" class="text-muted">No custom rules loaded yet.</td></tr></tbody>
+                        <thead><tr><th>State</th><th>Type</th><th>Name</th><th>Target</th><th>Pattern</th><th></th></tr></thead>
+                        <tbody id="rules-body"><tr><td colspan="6" class="text-muted">No custom rules loaded yet.</td></tr></tbody>
                     </table>
                 </div>
             </section>
@@ -206,7 +244,7 @@
     </div>
 </main>
 
-<footer>
+<footer class="footer-compact">
     <div class="footer-bottom">
         <span>&copy; 2026 SentinelAC Staff Dashboard</span>
         <span>Hosted on GitHub Pages &middot; API on Cloudflare Workers + D1</span>
@@ -216,101 +254,296 @@
 <script src="js/config.js"></script>
 <script src="js/api.js"></script>
 <script>
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = window.SentinelUI.esc;
+
+let isConnected = false;
+let sessionPollTimer = null;
+let searchDebounce = null;
 
 document.getElementById('cfg-api').value = window.getApiBase();
 document.getElementById('cfg-token').value = window.getStaffToken();
 
-async function refreshAll() {
+function setConnectionUi(connected, switching = false) {
+    isConnected = connected;
     const badge = document.getElementById('conn-badge');
-    const msg = document.getElementById('conn-msg');
-    if (!window.getApiBase() || !window.getStaffToken()) {
+    const cardChip = document.getElementById('conn-card-chip');
+    const collapsed = document.getElementById('conn-collapsed');
+    const form = document.getElementById('conn-form');
+    const cancelSwitch = document.getElementById('btn-cancel-switch');
+    const liveChip = document.getElementById('live-sync-chip');
+
+    document.getElementById('btn-logout-top').hidden = !connected;
+    document.getElementById('btn-admin-link').hidden = !connected;
+    cardChip.hidden = !connected;
+    liveChip.hidden = !connected;
+
+    if (connected) {
+        badge.textContent = 'Connected (Admin Token)';
+        badge.className = 'chip chip-accent';
+        document.getElementById('conn-host-display').textContent = window.getApiBase();
+        collapsed.hidden = switching;
+        form.hidden = !switching;
+        cancelSwitch.hidden = !switching;
+        startSessionAutoRefresh();
+    } else {
         badge.textContent = 'Not Signed In';
         badge.className = 'chip chip-warn';
-        document.getElementById('btn-logout').hidden = true;
-        document.getElementById('btn-admin-link').hidden = true;
+        collapsed.hidden = true;
+        form.hidden = false;
+        cancelSwitch.hidden = true;
+        stopSessionAutoRefresh();
+    }
+}
+
+function startSessionAutoRefresh() {
+    if (sessionPollTimer) return;
+    sessionPollTimer = setInterval(() => {
+        if (isConnected && !document.hidden) {
+            refreshSessionsOnly();
+        }
+    }, 5000);
+}
+
+function stopSessionAutoRefresh() {
+    if (sessionPollTimer) {
+        clearInterval(sessionPollTimer);
+        sessionPollTimer = null;
+    }
+}
+
+function renderSessions(sessions) {
+    const sBody = document.getElementById('sessions-body');
+    if (!sessions || !sessions.length) {
+        sBody.innerHTML = '<tr><td colspan="5" class="text-muted">No sessions yet. Generate your first 6-digit PIN on the left.</td></tr>';
+        return;
+    }
+    sBody.innerHTML = sessions.map((s) => {
+        const isLive = s.status === 'scanning' || s.status === 'active';
+        const pct = Math.max(0, Math.min(100, Number(s.progressPercent) || 0));
+        const chipClass = s.status === 'completed' ? 'chip-accent' : isLive ? 'chip-info' : s.status === 'expired' ? 'chip-danger' : 'chip-warn';
+        const progressHtml = isLive
+            ? `<div style="min-width: 140px;">
+                 <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;">
+                   <span class="text-info">${esc(s.status)}</span>
+                   <span class="mono white">${pct}%</span>
+                 </div>
+                 <div class="progress-track" style="margin-top:0;"><div class="progress-fill" style="width:${pct}%"></div></div>
+                 <div class="text-muted" style="font-size:10px;margin-top:3px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(s.progressStatus || '')}">${esc(s.progressStatus || '')}</div>
+               </div>`
+            : `<span class="chip ${chipClass}">${esc(s.status)}</span>`;
+
+        return `
+            <tr>
+                <td class="mono white"><strong>${esc(s.pin)}</strong></td>
+                <td>${esc(s.game)} <span class="text-muted">(${esc(s.scanMode)})</span></td>
+                <td>${esc(s.playerTag || '—')}</td>
+                <td>${progressHtml}</td>
+                <td>
+                    <div class="table-actions">
+                        <a class="btn btn-xs" href="scan.html?id=${encodeURIComponent(s.id)}"><i class="fas fa-eye"></i> Open</a>
+                        <button type="button" class="btn btn-xs btn-danger" data-revoke-session="${esc(s.id)}" title="Revoke / Delete Session"><i class="fas fa-trash"></i></button>
+                    </div>
+                </td>
+            </tr>`;
+    }).join('');
+}
+
+function renderScans(scanData) {
+    const scans = scanData.scans || [];
+    const total = typeof scanData.total === 'number' ? scanData.total : scans.length;
+    document.getElementById('scans-count').textContent = total;
+    const scBody = document.getElementById('scans-body');
+    if (!scans.length) {
+        scBody.innerHTML = '<tr><td colspan="6" class="text-muted">No matching completed scans found.</td></tr>';
+        return;
+    }
+    scBody.innerHTML = scans.map((sc) => {
+        const vClass = sc.verdict === 'FLAGGED' ? 'chip-danger' : sc.verdict === 'REVIEW' ? 'chip-warn' : 'chip-accent';
+        return `
+            <tr>
+                <td class="mono"><a href="scan.html?id=${encodeURIComponent(sc.sessionId)}">${esc(sc.sessionId)}</a></td>
+                <td>${esc(sc.game)}</td>
+                <td>${esc(sc.playerTag || sc.userName || sc.machineName || '—')}</td>
+                <td><span class="chip ${vClass}">${esc(sc.verdict)}</span></td>
+                <td class="mono"><span class="text-danger">${sc.detectionsCount}</span> / <span class="text-warn">${sc.warningsCount}</span> / <span class="text-info">${sc.infoCount}</span></td>
+                <td class="mono" style="font-size:11px;">${esc((sc.completedAt || '').replace('T', ' ').slice(0, 19))}</td>
+            </tr>`;
+    }).join('');
+}
+
+function renderRules(rules) {
+    const rBody = document.getElementById('rules-body');
+    if (!rules || !rules.length) {
+        rBody.innerHTML = '<tr><td colspan="6" class="text-muted">No custom rules defined yet (built-in rules already run inside SentinelAC.exe).</td></tr>';
+        return;
+    }
+    rBody.innerHTML = rules.map((r) => {
+        const enabled = Boolean(r.enabled);
+        return `
+            <tr class="${enabled ? '' : 'row-disabled'}">
+                <td>
+                    <button type="button" class="rule-toggle ${enabled ? 'is-on' : ''}" data-toggle-rule="${esc(r.id)}" data-enabled="${enabled ? '1' : '0'}" title="Toggle rule enabled/disabled">
+                        <i class="fas ${enabled ? 'fa-toggle-on' : 'fa-toggle-off'}"></i> ${enabled ? 'On' : 'Off'}
+                    </button>
+                </td>
+                <td><span class="chip">${esc(r.ruleType)}</span></td>
+                <td class="white">${esc(r.name)}</td>
+                <td class="mono">${esc(r.targetProcess)}</td>
+                <td class="mono" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(r.pattern)}">${esc(r.pattern)}</td>
+                <td><button type="button" class="btn btn-xs btn-danger" data-delete-rule="${esc(r.id)}" title="Delete rule"><i class="fas fa-trash"></i></button></td>
+            </tr>`;
+    }).join('');
+}
+
+async function refreshSessionsOnly() {
+    try {
+        const sessData = await window.SentinelApi.listSessions();
+        renderSessions(sessData.sessions || []);
+    } catch {
+        // Silent during background poll
+    }
+}
+
+async function refreshScansOnly() {
+    if (!isConnected) return;
+    try {
+        const scanData = await window.SentinelApi.listScans({
+            q: document.getElementById('scan-search').value.trim(),
+            game: document.getElementById('filter-game').value,
+            verdict: document.getElementById('filter-verdict').value,
+            limit: 60,
+        });
+        renderScans(scanData);
+    } catch (err) {
+        window.SentinelUI.toast(`Failed to filter scans: ${err.message}`, true);
+    }
+}
+
+async function refreshAll() {
+    const msg = document.getElementById('conn-msg');
+    if (!window.getApiBase() || !window.getStaffToken()) {
+        setConnectionUi(false);
+        document.getElementById('sessions-body').innerHTML = '<tr><td colspan="5" class="text-muted">Sign in with Admin Token to view PIN sessions.</td></tr>';
+        document.getElementById('scans-body').innerHTML = '<tr><td colspan="6" class="text-muted">Sign in to view saved scans, or <a href="scan.html?demo=1">open Example Scan</a>.</td></tr>';
+        document.getElementById('rules-body').innerHTML = '<tr><td colspan="6" class="text-muted">Sign in to manage custom rules.</td></tr>';
         return;
     }
 
     try {
         await window.SentinelApi.verifyAuth();
-        badge.textContent = 'Connected (Admin Token)';
-        badge.className = 'chip chip-accent';
-        msg.textContent = 'Authenticated with Cloudflare Workers + D1.';
-        document.getElementById('btn-logout').hidden = false;
-        document.getElementById('btn-admin-link').hidden = false;
+        msg.textContent = '';
+        setConnectionUi(true, false);
 
-        const verdict = document.getElementById('filter-verdict').value;
         const [sessData, scanData, rulesData] = await Promise.all([
             window.SentinelApi.listSessions(),
-            window.SentinelApi.listScans(verdict !== 'All' ? { verdict } : {}),
+            window.SentinelApi.listScans({
+                q: document.getElementById('scan-search').value.trim(),
+                game: document.getElementById('filter-game').value,
+                verdict: document.getElementById('filter-verdict').value,
+                limit: 60,
+            }),
             window.SentinelApi.listRules(),
         ]);
 
-        const sBody = document.getElementById('sessions-body');
-        sBody.innerHTML = (sessData.sessions || []).length
-            ? sessData.sessions.map((s) => {
-                const chipClass = s.status === 'completed' ? 'chip-accent' : s.status === 'scanning' ? 'chip-info' : s.status === 'expired' ? 'chip-danger' : 'chip-warn';
-                return `
-                    <tr>
-                        <td class="mono white"><strong>${esc(s.pin)}</strong></td>
-                        <td>${esc(s.game)} <span class="text-muted">(${esc(s.scanMode)})</span></td>
-                        <td>${esc(s.playerTag || '—')}</td>
-                        <td><span class="chip ${chipClass}">${esc(s.status)} ${s.status === 'scanning' ? s.progressPercent + '%' : ''}</span></td>
-                        <td><a class="btn btn-sm" href="scan.html?id=${encodeURIComponent(s.id)}">Open</a></td>
-                    </tr>`;
-            }).join('')
-            : '<tr><td colspan="5" class="text-muted">No sessions yet. Generate your first 6-digit PIN on the left.</td></tr>';
-
-        const scBody = document.getElementById('scans-body');
-        scBody.innerHTML = (scanData.scans || []).length
-            ? scanData.scans.map((sc) => {
-                const vClass = sc.verdict === 'FLAGGED' ? 'chip-danger' : sc.verdict === 'REVIEW' ? 'chip-warn' : 'chip-accent';
-                return `
-                    <tr>
-                        <td class="mono"><a href="scan.html?id=${encodeURIComponent(sc.sessionId)}">${esc(sc.sessionId)}</a></td>
-                        <td>${esc(sc.game)}</td>
-                        <td>${esc(sc.playerTag || sc.userName || sc.machineName || '—')}</td>
-                        <td><span class="chip ${vClass}">${esc(sc.verdict)}</span></td>
-                        <td class="mono"><span style="color:var(--danger)">${sc.detectionsCount}</span> / <span style="color:var(--warn)">${sc.warningsCount}</span> / <span style="color:var(--info)">${sc.infoCount}</span></td>
-                        <td class="mono" style="font-size:11px;">${esc((sc.completedAt || '').replace('T', ' ').slice(0, 19))}</td>
-                    </tr>`;
-            }).join('')
-            : '<tr><td colspan="6" class="text-muted">No completed scans yet.</td></tr>';
-
-        const rBody = document.getElementById('rules-body');
-        rBody.innerHTML = (rulesData.rules || []).length
-            ? rulesData.rules.map((r) => `
-                <tr>
-                    <td><span class="chip">${esc(r.ruleType)}</span></td>
-                    <td class="white">${esc(r.name)}</td>
-                    <td class="mono">${esc(r.targetProcess)}</td>
-                    <td class="mono" style="max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(r.pattern)}</td>
-                    <td><button class="btn btn-sm btn-danger" onclick="deleteRule('${esc(r.id)}')"><i class="fas fa-trash"></i></button></td>
-                </tr>`).join('')
-            : '<tr><td colspan="5" class="text-muted">No custom rules defined yet (1,100+ built-in rules already run inside SentinelAC.exe).</td></tr>';
+        renderSessions(sessData.sessions || []);
+        renderScans(scanData);
+        renderRules(rulesData.rules || []);
     } catch (err) {
+        setConnectionUi(false);
+        const badge = document.getElementById('conn-badge');
         badge.textContent = 'Invalid Token';
         badge.className = 'chip chip-danger';
         msg.textContent = err.message;
     }
 }
 
-window.deleteRule = async (id) => { await window.SentinelApi.deleteRule(id); refreshAll(); };
+// Delegated actions for Sessions & Rules
+document.getElementById('sessions-body').addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-revoke-session]');
+    if (!btn) return;
+    const sid = btn.dataset.revokeSession;
+    if (!confirm(`Revoke / delete session ${sid}?`)) return;
+    btn.disabled = true;
+    try {
+        await window.SentinelApi.deleteSession(sid);
+        window.SentinelUI.toast(`Session ${sid} removed`);
+        await refreshSessionsOnly();
+    } catch (err) {
+        window.SentinelUI.toast(`Revoke failed: ${err.message}`, true);
+        btn.disabled = false;
+    }
+});
+
+document.getElementById('rules-body').addEventListener('click', async (e) => {
+    const toggleBtn = e.target.closest('button[data-toggle-rule]');
+    if (toggleBtn) {
+        const id = toggleBtn.dataset.toggleRule;
+        const currentlyOn = toggleBtn.dataset.enabled === '1';
+        toggleBtn.disabled = true;
+        try {
+            await window.SentinelApi.updateRule(id, { enabled: !currentlyOn });
+            window.SentinelUI.toast(`Rule ${!currentlyOn ? 'enabled' : 'disabled'}`);
+            const rulesData = await window.SentinelApi.listRules();
+            renderRules(rulesData.rules || []);
+        } catch (err) {
+            window.SentinelUI.toast(`Toggle failed: ${err.message}`, true);
+            toggleBtn.disabled = false;
+        }
+        return;
+    }
+
+    const delBtn = e.target.closest('button[data-delete-rule]');
+    if (delBtn) {
+        const id = delBtn.dataset.deleteRule;
+        delBtn.disabled = true;
+        try {
+            await window.SentinelApi.deleteRule(id);
+            window.SentinelUI.toast('Custom rule deleted');
+            const rulesData = await window.SentinelApi.listRules();
+            renderRules(rulesData.rules || []);
+        } catch (err) {
+            window.SentinelUI.toast(`Delete failed: ${err.message}`, true);
+            delBtn.disabled = false;
+        }
+    }
+});
 
 document.getElementById('btn-save-conn').addEventListener('click', () => {
     window.setConnectionConfig(document.getElementById('cfg-api').value, document.getElementById('cfg-token').value);
     refreshAll();
 });
 
-document.getElementById('btn-logout').addEventListener('click', () => {
-    window.SentinelApi.logout();
-    document.getElementById('cfg-token').value = '';
-    refreshAll();
+document.getElementById('cfg-token').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('btn-save-conn').click();
 });
 
+document.getElementById('btn-switch-token').addEventListener('click', () => {
+    document.getElementById('cfg-api').value = window.getApiBase();
+    document.getElementById('cfg-token').value = '';
+    setConnectionUi(true, true);
+    document.getElementById('cfg-token').focus();
+});
+
+document.getElementById('btn-cancel-switch').addEventListener('click', () => {
+    setConnectionUi(true, false);
+});
+
+function handleLogout() {
+    window.SentinelApi.logout();
+    document.getElementById('cfg-token').value = '';
+    window.SentinelUI.toast('Signed out');
+    refreshAll();
+}
+document.getElementById('btn-logout-top').addEventListener('click', handleLogout);
+document.getElementById('btn-logout-card').addEventListener('click', handleLogout);
+
 document.getElementById('btn-refresh').addEventListener('click', refreshAll);
-document.getElementById('filter-verdict').addEventListener('change', refreshAll);
+document.getElementById('filter-verdict').addEventListener('change', refreshScansOnly);
+document.getElementById('filter-game').addEventListener('change', refreshScansOnly);
+document.getElementById('scan-search').addEventListener('input', () => {
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(refreshScansOnly, 280);
+});
 
 document.getElementById('btn-gen-pin').addEventListener('click', async () => {
     try {
@@ -322,10 +555,11 @@ document.getElementById('btn-gen-pin').addEventListener('click', async () => {
         document.getElementById('pin-digits').textContent = res.pin;
         document.getElementById('btn-open-live').href = `scan.html?id=${encodeURIComponent(res.sessionId)}`;
         document.getElementById('pin-result').hidden = false;
-        document.getElementById('btn-copy-pin').onclick = () => navigator.clipboard.writeText(res.pin);
-        refreshAll();
+        document.getElementById('btn-copy-pin').onclick = () => window.SentinelUI.copy(res.pin, `Copied PIN ${res.pin}`);
+        window.SentinelUI.toast(`Generated PIN ${res.pin}`);
+        refreshSessionsOnly();
     } catch (err) {
-        alert(`Failed to create PIN: ${err.message}`);
+        window.SentinelUI.toast(`Failed to create PIN: ${err.message}`, true);
     }
 });
 
@@ -340,9 +574,11 @@ document.getElementById('btn-add-rule').addEventListener('click', async () => {
         });
         document.getElementById('rule-name').value = '';
         document.getElementById('rule-pattern').value = '';
-        refreshAll();
+        window.SentinelUI.toast('Custom rule added & synced');
+        const rulesData = await window.SentinelApi.listRules();
+        renderRules(rulesData.rules || []);
     } catch (err) {
-        alert(`Failed to add rule: ${err.message}`);
+        window.SentinelUI.toast(`Failed to add rule: ${err.message}`, true);
     }
 });
 

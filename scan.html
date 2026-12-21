@@ -23,10 +23,11 @@
     <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
     <div class="nav-links">
         <a href="index.html">Home</a>
-        <a href="scan.html?demo=1" class="active">Scan Results</a>
+        <a href="scan.html?demo=1" class="active">Example Scan</a>
         <a href="docs.html">Detection Docs</a>
         <a href="tools.html">Free Tools</a>
         <a href="changelogs.html">Changelogs</a>
+        <a href="admin.html">Admin Panel</a>
         <div class="nav-buttons">
             <a href="dashboard.html" class="btn btn-primary btn-sm"><i class="fas fa-terminal"></i> Staff Dashboard</a>
         </div>
@@ -51,15 +52,28 @@
                 <h1>Scan Results</h1>
                 <span class="chip" id="chip-game"><i class="fas fa-gamepad"></i> FiveM</span>
                 <span class="chip" id="chip-mode">Deep Scan</span>
-                <span class="chip chip-info" id="chip-status">Completed</span>
+                <span class="chip chip-info" id="chip-status">Loading</span>
             </div>
             <p class="xs-sub" id="scan-subtitle">Forensic analysis of everything the scanner recorded on this machine.</p>
         </div>
         <div class="xs-actions">
-            <button type="button" class="btn btn-sm" id="btn-copy-link"><i class="fas fa-link"></i> Copy Link</button>
-            <a href="docs.html" class="btn btn-sm"><i class="fas fa-circle-question"></i> What does a flag mean?</a>
+            <button type="button" class="btn btn-sm" id="btn-copy-link"><i class="fas fa-link"></i> Copy Share Link</button>
+            <button type="button" class="btn btn-sm" id="btn-export-txt"><i class="fas fa-download"></i> .TXT</button>
+            <button type="button" class="btn btn-sm" id="btn-export-json"><i class="fas fa-file-code"></i> .JSON</button>
+            <a href="docs.html" class="btn btn-sm"><i class="fas fa-circle-question"></i> Docs</a>
         </div>
     </header>
+
+    <div class="xs-verdict-banner" id="verdict-banner" hidden>
+        <div class="xs-verdict-banner-left">
+            <div class="xs-verdict-icon"><i class="fas fa-shield-halved" id="verdict-icon"></i></div>
+            <div>
+                <h2 id="verdict-title">Verdict</h2>
+                <p id="verdict-desc"></p>
+            </div>
+        </div>
+        <div class="xs-verdict-meta" id="verdict-meta"></div>
+    </div>
 
     <section class="xs-verdict" id="summary">
         <div class="xs-verdict-grid">
@@ -98,7 +112,8 @@
         <button type="button" class="xs-filter xs-filter-detection" data-severity="detection" aria-pressed="false"><span class="xs-dot"></span> Detections</button>
         <button type="button" class="xs-filter xs-filter-warning" data-severity="warning" aria-pressed="false"><span class="xs-dot"></span> Warnings</button>
         <button type="button" class="xs-filter xs-filter-info" data-severity="info" aria-pressed="false"><span class="xs-dot"></span> Info</button>
-        <input type="search" class="input xs-search-inline" id="finding-search" placeholder="Filter findings by keyword or path...">
+        <button type="button" class="btn btn-xs btn-ghost" id="btn-toggle-all" title="Collapse or expand all sections"><i class="fas fa-compress"></i> Collapse All</button>
+        <input type="search" class="input xs-search-inline" id="finding-search" placeholder="Filter findings by keyword, hash, or path...">
     </div>
 
     <div id="sections-root"></div>
@@ -106,7 +121,7 @@
     <section class="panel" id="notes-panel" style="margin-top: 24px;">
         <div class="panel-head">
             <h3><i class="fas fa-note-sticky text-accent"></i> Staff Notes</h3>
-            <button type="button" class="btn btn-sm btn-primary" id="btn-save-notes"><i class="fas fa-save"></i> Save Notes</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-save-notes" hidden><i class="fas fa-floppy-disk"></i> Save Notes</button>
         </div>
         <div class="panel-body">
             <textarea class="textarea" id="staff-notes" placeholder="Add investigation notes, ban reason, or follow-up details for this scan..."></textarea>
@@ -115,7 +130,7 @@
     </section>
 </main>
 
-<footer>
+<footer class="footer-compact">
     <div class="footer-bottom">
         <span>&copy; 2026 SentinelAC &middot; Forensic Scan Report</span>
         <a href="dashboard.html">Back to Staff Dashboard</a>
@@ -136,16 +151,192 @@ const SECTIONS = [
     { key: 'accounts', title: 'Alt Accounts', icon: 'fas fa-user-group', note: 'Game and platform accounts signed in on this machine' },
 ];
 
+const esc = window.SentinelUI.esc;
+const collapsedSections = new Set();
 let activeSeverity = '';
 let activeQuery = '';
 let pollTimer = null;
+let lastReportData = null;
+let lastRenderFingerprint = '';
+let currentSessionId = '';
+let currentIsDemo = false;
 
-function esc(str) {
-    return String(str ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function buildDeviceHuntUrl(rawId) {
+    const str = String(rawId || '');
+    const usbMatch = str.match(/VID_([0-9A-Fa-f]{4})(?:&PID_([0-9A-Fa-f]{4}))?/i);
+    if (usbMatch) {
+        const vid = usbMatch[1].toLowerCase();
+        const pid = usbMatch[2] ? usbMatch[2].toLowerCase() : '';
+        return pid
+            ? `https://devicehunt.com/view/type/usb/vendor/${vid}/device/${pid}`
+            : `https://devicehunt.com/search/type/usb/vendor/${vid}`;
+    }
+    const pciMatch = str.match(/VEN_([0-9A-Fa-f]{4})(?:&DEV_([0-9A-Fa-f]{4}))?/i);
+    if (pciMatch) {
+        const ven = pciMatch[1].toLowerCase();
+        const dev = pciMatch[2] ? pciMatch[2].toLowerCase() : '';
+        return dev
+            ? `https://devicehunt.com/view/type/pci/vendor/${ven}/device/${dev}`
+            : `https://devicehunt.com/search/type/pci/vendor/${ven}`;
+    }
+    return `https://devicehunt.com/search/type/usb/vendor/${encodeURIComponent(str)}`;
+}
+
+function buildSmartPills(sectionKey, f) {
+    const extras = [];
+    const title = String(f.title || '');
+    const detail = String(f.detail || '');
+
+    // 1. SHA-256 -> Prominent VirusTotal button + Copy SHA-256
+    let sha = (f.sha256 || '').trim();
+    if (!/^[a-f0-9]{64}$/i.test(sha)) {
+        const inlineSha = detail.match(/\b([a-f0-9]{64})\b/i);
+        if (inlineSha) sha = inlineSha[1];
+    }
+    if (/^[a-f0-9]{64}$/i.test(sha)) {
+        const lowerSha = sha.toLowerCase();
+        const shortSha = lowerSha.slice(0, 14) + '\u2026';
+        extras.push(
+            `<a class="xs-pill xs-pill-vt" href="https://www.virustotal.com/gui/file/${encodeURIComponent(lowerSha)}" target="_blank" rel="noopener noreferrer" title="Inspect SHA-256 on VirusTotal">` +
+            `<i class="fas fa-shield-virus"></i> VirusTotal (${esc(shortSha)}) <i class="fas fa-arrow-up-right-from-square" style="font-size:9px;"></i></a>`
+        );
+        extras.push(
+            `<button type="button" class="xs-pill" data-copy="${esc(lowerSha)}" data-copy-label="Copied SHA-256!"><i class="fas fa-copy"></i> Copy SHA-256</button>`
+        );
+    }
+
+    // 2. Steam Account -> 17-digit SteamID64 (7656119...) -> Steam Profile + Copy ID
+    const steamMatch = detail.match(/\b(7656119\d{10})\b/);
+    if (steamMatch && (sectionKey === 'accounts' || /steam/i.test(title))) {
+        const steam64 = steamMatch[1];
+        extras.push(
+            `<a class="xs-pill xs-pill-steam" href="https://steamcommunity.com/profiles/${encodeURIComponent(steam64)}" target="_blank" rel="noopener noreferrer">` +
+            `<i class="fab fa-steam"></i> Steam Profile (${esc(steam64)})</a>`
+        );
+        extras.push(
+            `<button type="button" class="xs-pill" data-copy="${esc(steam64)}" data-copy-label="Copied SteamID64!"><i class="fas fa-copy"></i> Copy SteamID64</button>`
+        );
+    }
+
+    // 3. Discord Account -> 17-20 digit snowflake ID -> Copy Discord ID + Discord Lookup
+    if (/discord/i.test(title) || (sectionKey === 'accounts' && /discord/i.test(detail))) {
+        const idMatches = [...detail.matchAll(/\b(\d{17,20})\b/g)].map((m) => m[1]).filter((id) => !/^7656119\d{10}$/.test(id));
+        const discordId = idMatches[0];
+        if (discordId) {
+            extras.push(
+                `<a class="xs-pill xs-pill-discord" href="https://discord.id/?prefill=${encodeURIComponent(discordId)}" target="_blank" rel="noopener noreferrer">` +
+                `<i class="fab fa-discord"></i> Discord Lookup (${esc(discordId)})</a>`
+            );
+            extras.push(
+                `<button type="button" class="xs-pill" data-copy="${esc(discordId)}" data-copy-label="Copied Discord ID!"><i class="fas fa-copy"></i> Copy Discord ID</button>`
+            );
+        }
+    }
+
+    // 4. R6 / Ubisoft Account -> Stats.cc link
+    if (sectionKey === 'accounts' && /r6|ubisoft|siege/i.test(title)) {
+        const cleanUser = detail.replace(/\(.*?\)/g, '').trim().split(/\s+/)[0];
+        if (cleanUser) {
+            extras.push(
+                `<a class="xs-pill xs-pill-r6" href="https://stats.cc/siege/${encodeURIComponent(cleanUser)}" target="_blank" rel="noopener noreferrer">` +
+                `<i class="fas fa-chart-line"></i> Stats.cc (${esc(cleanUser)})</a>`
+            );
+        }
+    }
+
+    // 5. USB / PCIe Device -> Device Hunt lookup
+    let devId = (f.deviceId || '').trim();
+    if (!devId) {
+        const devMatch = detail.match(/(?:VID_[0-9A-Fa-f]{4}(?:&PID_[0-9A-Fa-f]{4})?|VEN_[0-9A-Fa-f]{4}(?:&DEV_[0-9A-Fa-f]{4})?)/i);
+        if (devMatch) devId = devMatch[0];
+    }
+    if (devId) {
+        extras.push(
+            `<a class="xs-pill xs-pill-usb" href="${buildDeviceHuntUrl(devId)}" target="_blank" rel="noopener noreferrer">` +
+            `<i class="fas fa-microchip"></i> Device Hunt (${esc(devId)})</a>`
+        );
+    }
+
+    return extras;
+}
+
+function updateVerdictBanner(session, scan, detCount, warnCount, infoCount) {
+    const vb = document.getElementById('verdict-banner');
+    const vIcon = document.getElementById('verdict-icon');
+    const vTitle = document.getElementById('verdict-title');
+    const vDesc = document.getElementById('verdict-desc');
+    const vMeta = document.getElementById('verdict-meta');
+
+    if (session.status !== 'completed') {
+        vb.hidden = true;
+        return;
+    }
+
+    const verdict = (scan?.verdict || (detCount > 0 ? 'FLAGGED' : warnCount > 0 ? 'REVIEW' : 'CLEAN')).toUpperCase();
+    vb.hidden = false;
+
+    if (verdict === 'FLAGGED') {
+        vb.className = 'xs-verdict-banner verdict-flagged';
+        vIcon.className = 'fas fa-circle-xmark';
+        vTitle.textContent = 'VERDICT: FLAGGED';
+        vDesc.textContent = `${detCount} confirmed detection${detCount === 1 ? '' : 's'} and ${warnCount} warning${warnCount === 1 ? '' : 's'} found on this machine.`;
+    } else if (verdict === 'REVIEW') {
+        vb.className = 'xs-verdict-banner verdict-review';
+        vIcon.className = 'fas fa-triangle-exclamation';
+        vTitle.textContent = 'VERDICT: NEEDS REVIEW';
+        vDesc.textContent = `No confirmed detections, but ${warnCount} warning${warnCount === 1 ? '' : 's'} require staff review.`;
+    } else {
+        vb.className = 'xs-verdict-banner verdict-clean';
+        vIcon.className = 'fas fa-circle-check';
+        vTitle.textContent = 'VERDICT: CLEAN';
+        vDesc.textContent = `Zero detections and zero warnings across all forensic modules (${infoCount} informational entries logged).`;
+    }
+
+    const pills = [];
+    if (scan?.duration_ms) {
+        pills.push(`<span class="chip"><i class="fas fa-stopwatch"></i> ${(scan.duration_ms / 1000).toFixed(1)}s</span>`);
+    }
+    if (scan?.windows_version) {
+        pills.push(`<span class="chip"><i class="fas fa-desktop"></i> ${esc(scan.windows_version)}</span>`);
+    }
+    vMeta.innerHTML = pills.join('');
+}
+
+function configureNotesEditor(isDemo) {
+    const hasToken = Boolean(window.getStaffToken());
+    const saveBtn = document.getElementById('btn-save-notes');
+    const notesInput = document.getElementById('staff-notes');
+    const notesStatus = document.getElementById('notes-status');
+
+    if (hasToken && !isDemo) {
+        saveBtn.hidden = false;
+        notesInput.readOnly = false;
+        if (!notesStatus.textContent) {
+            notesStatus.textContent = 'Signed in with Admin Token — changes save to Cloudflare D1.';
+        }
+    } else {
+        saveBtn.hidden = true;
+        notesInput.readOnly = true;
+        notesStatus.innerHTML = isDemo
+            ? 'Example report (read-only). Connect an Admin Token in the <a href="dashboard.html">Staff Dashboard</a> to annotate live scans.'
+            : '<i class="fas fa-lock"></i> Read-only view. Sign in with your Admin Token in the <a href="dashboard.html">Staff Dashboard</a> to edit Staff Notes.';
+    }
 }
 
 function renderReport(data) {
+    lastReportData = data;
     const { session, scan, findings = [], isDemo } = data;
+
+    // Fingerprint to eliminate DOM flicker when polling returns identical data
+    const fp = JSON.stringify({
+        st: session.status,
+        p: session.progressPercent,
+        ps: session.progressStatus,
+        v: scan?.verdict,
+        n: scan?.notes,
+        f: findings.map((x) => `${x.section}|${x.severity}|${x.title}|${x.detail}|${x.sha256 || ''}|${x.deviceId || ''}|${x.eventTime || ''}`),
+    });
+
     const banner = document.getElementById('scan-banner');
     const bannerIcon = document.getElementById('banner-icon');
     const bannerText = document.getElementById('banner-text');
@@ -154,6 +345,11 @@ function renderReport(data) {
     document.getElementById('chip-game').innerHTML = `<i class="fas fa-gamepad"></i> ${esc(session.game || 'FiveM')}`;
     document.getElementById('chip-mode').textContent = (session.scanMode === 'quick' ? 'Quick Scan' : 'Deep Scan');
 
+    const detCount = findings.filter((f) => f.severity === 'detection').length;
+    const warnCount = findings.filter((f) => f.severity === 'warning').length;
+    const infoCount = findings.filter((f) => f.severity === 'info').length;
+    const totalCount = findings.length;
+
     const statusChip = document.getElementById('chip-status');
     if (isDemo) {
         statusChip.textContent = 'Example';
@@ -161,28 +357,29 @@ function renderReport(data) {
         banner.hidden = false;
         banner.className = 'xs-banner';
         bannerIcon.className = 'fas fa-circle-info';
-        bannerText.innerHTML = '<strong>This is an example scan, not a live PC.</strong> Connect your Cloudflare Worker in the <a href="dashboard.html">Staff Dashboard</a> to generate real 6-digit PINs and stream live scan reports.';
+        bannerText.innerHTML = '<strong>This is an example scan, not a live PC.</strong> Open the <a href="dashboard.html">Staff Dashboard</a> to generate 6-digit PINs and stream real live reports.';
     } else if (session.status !== 'completed') {
-        statusChip.textContent = `${session.status.toUpperCase()} (${session.progressPercent || 0}%)`;
+        statusChip.textContent = `${String(session.status || 'scanning').toUpperCase()} (${session.progressPercent || 0}%)`;
         statusChip.className = 'chip chip-accent';
         banner.hidden = false;
         banner.className = 'xs-banner xs-banner-live';
         bannerIcon.className = 'fas fa-spinner fa-spin';
         bannerText.innerHTML = `
-            <strong>Live Incremental Scan in Progress (${session.progressPercent || 0}%)</strong> — ${esc(session.progressStatus || 'Scanning...')}
+            <strong>Live Incremental Scan in Progress (${session.progressPercent || 0}%)</strong> &mdash; ${esc(session.progressStatus || 'Scanning...')}
             <div class="progress-track"><div class="progress-fill" style="width:${session.progressPercent || 0}%"></div></div>
         `;
     } else {
-        const verdict = scan?.verdict || 'CLEAN';
+        const verdict = (scan?.verdict || (detCount > 0 ? 'FLAGGED' : warnCount > 0 ? 'REVIEW' : 'CLEAN')).toUpperCase();
         statusChip.textContent = verdict;
         statusChip.className = verdict === 'FLAGGED' ? 'chip chip-danger' : verdict === 'REVIEW' ? 'chip chip-warn' : 'chip chip-accent';
         banner.hidden = true;
     }
 
-    const detCount = findings.filter((f) => f.severity === 'detection').length;
-    const warnCount = findings.filter((f) => f.severity === 'warning').length;
-    const infoCount = findings.filter((f) => f.severity === 'info').length;
-    const totalCount = findings.length;
+    updateVerdictBanner(session, scan, detCount, warnCount, infoCount);
+    configureNotesEditor(Boolean(isDemo));
+
+    if (fp === lastRenderFingerprint) return;
+    lastRenderFingerprint = fp;
 
     document.getElementById('val-detections').textContent = detCount;
     document.getElementById('val-warnings').textContent = warnCount;
@@ -207,7 +404,6 @@ function renderReport(data) {
         .map(([k, v]) => `<div class="xs-fact"><span class="xs-fact-label">${esc(k)}</span><span class="xs-fact-value">${esc(v)}</span></div>`)
         .join('');
 
-    // Group findings
     const bySection = Object.fromEntries(SECTIONS.map((s) => [s.key, []]));
     for (const f of findings) {
         const k = bySection[f.section] ? f.section : 'indications';
@@ -223,24 +419,14 @@ function renderReport(data) {
     const root = document.getElementById('sections-root');
     root.innerHTML = SECTIONS.map((s) => {
         const items = bySection[s.key];
+        const isCollapsed = collapsedSections.has(s.key);
         const rows = items.length
             ? items.map((f) => {
-                const extras = [];
-                if (f.sha256 && /^[a-f0-9]{64}$/i.test(f.sha256)) {
-                    const shortSha = f.sha256.slice(0, 14) + '…';
-                    extras.push(`<a class="btn btn-sm" style="padding:2px 9px;font-size:11px;border-color:rgba(71,166,245,0.45);color:var(--info);" href="https://www.virustotal.com/gui/file/${encodeURIComponent(f.sha256)}" target="_blank" rel="noopener"><i class="fas fa-shield-virus"></i> VirusTotal (${esc(shortSha)})</a>`);
-                    extras.push(`<button type="button" class="xs-extra-link" onclick="navigator.clipboard.writeText('${esc(f.sha256)}');this.textContent='Copied SHA-256!'"><i class="fas fa-copy"></i> Copy SHA-256</button>`);
-                }
-                if (f.deviceId) {
-                    extras.push(`<a class="xs-extra-link" href="https://devicehunt.com/search/type/usb/vendor/${encodeURIComponent(f.deviceId)}" target="_blank" rel="noopener"><i class="fas fa-microchip"></i> Device Hunt</a>`);
-                }
-                if (s.key === 'accounts' && /r6|ubisoft/i.test(f.title)) {
-                    const user = (f.detail || '').split(/\s+/)[0];
-                    extras.push(`<a class="xs-extra-link" href="https://stats.cc/siege/${encodeURIComponent(user)}" target="_blank" rel="noopener"><i class="fas fa-chart-line"></i> Stats.cc</a>`);
-                }
+                const extras = buildSmartPills(s.key, f);
                 const sevLabel = f.severity === 'detection' ? 'Detection' : f.severity === 'warning' ? 'Warning' : 'Info';
+                const searchBlob = `${f.title || ''} ${f.detail || ''} ${f.sha256 || ''} ${f.deviceId || ''} ${f.docSlug || ''}`.toLowerCase();
                 return `
-                    <li class="xs-item xs-item-${esc(f.severity)}" data-severity="${esc(f.severity)}" data-search="${esc((f.title + ' ' + f.detail).toLowerCase())}">
+                    <li class="xs-item xs-item-${esc(f.severity)}" data-severity="${esc(f.severity)}" data-search="${esc(searchBlob)}">
                         <div class="xs-item-main">
                             <div class="xs-item-name">${esc(f.title)}</div>
                             <div class="xs-item-detail">${esc(f.detail)}</div>
@@ -255,8 +441,8 @@ function renderReport(data) {
             : `<li class="xs-empty"><i class="fas fa-circle-check"></i> Nothing found in this category</li>`;
 
         return `
-            <section class="xs-section ${s.primary ? 'xs-section-primary' : ''}" id="sec-${s.key}">
-                <button type="button" class="xs-section-head" aria-expanded="true">
+            <section class="xs-section ${s.primary ? 'xs-section-primary' : ''} ${isCollapsed ? 'xs-collapsed' : ''}" id="sec-${s.key}" data-sec-key="${s.key}">
+                <button type="button" class="xs-section-head" aria-expanded="${isCollapsed ? 'false' : 'true'}">
                     <i class="${s.icon} xs-section-icon"></i>
                     <h2>${esc(s.title)}</h2>
                     <span class="xs-count">${items.length}</span>
@@ -268,25 +454,70 @@ function renderReport(data) {
         `;
     }).join('');
 
-    // Wire collapsible headers
-    root.querySelectorAll('.xs-section-head').forEach((head) => {
-        head.addEventListener('click', () => {
-            const sec = head.closest('.xs-section');
-            sec.classList.toggle('xs-collapsed');
-            head.setAttribute('aria-expanded', sec.classList.contains('xs-collapsed') ? 'false' : 'true');
-        });
-    });
-
     if (scan && typeof scan.notes === 'string') {
         const notesEl = document.getElementById('staff-notes');
-        if (!notesEl.dataset.dirty) notesEl.value = scan.notes;
+        if (!notesEl.dataset.dirty && document.activeElement !== notesEl) {
+            notesEl.value = scan.notes;
+        }
     }
 
     applyFilters();
+    updateToggleAllBtn();
 }
 
+// Delegated click handlers on #sections-root (no re-binding leaks & persists across updates)
+document.getElementById('sections-root').addEventListener('click', (e) => {
+    const copyBtn = e.target.closest('button[data-copy]');
+    if (copyBtn) {
+        const val = copyBtn.dataset.copy;
+        const label = copyBtn.dataset.copyLabel || 'Copied!';
+        window.SentinelUI.copy(val, label);
+        const origHtml = copyBtn.innerHTML;
+        copyBtn.innerHTML = `<i class="fas fa-check text-accent"></i> ${esc(label)}`;
+        setTimeout(() => (copyBtn.innerHTML = origHtml), 1600);
+        return;
+    }
+
+    const head = e.target.closest('.xs-section-head');
+    if (head) {
+        const sec = head.closest('.xs-section');
+        const key = sec.dataset.secKey;
+        const nowCollapsed = sec.classList.toggle('xs-collapsed');
+        head.setAttribute('aria-expanded', nowCollapsed ? 'false' : 'true');
+        if (nowCollapsed) collapsedSections.add(key);
+        else collapsedSections.delete(key);
+        updateToggleAllBtn();
+    }
+});
+
+function updateToggleAllBtn() {
+    const btn = document.getElementById('btn-toggle-all');
+    const allCollapsed = collapsedSections.size >= SECTIONS.length;
+    btn.innerHTML = allCollapsed
+        ? '<i class="fas fa-expand"></i> Expand All'
+        : '<i class="fas fa-compress"></i> Collapse All';
+}
+
+document.getElementById('btn-toggle-all').addEventListener('click', () => {
+    const expand = collapsedSections.size >= SECTIONS.length;
+    document.querySelectorAll('#sections-root .xs-section').forEach((sec) => {
+        const key = sec.dataset.secKey;
+        const head = sec.querySelector('.xs-section-head');
+        if (expand) {
+            sec.classList.remove('xs-collapsed');
+            collapsedSections.delete(key);
+            if (head) head.setAttribute('aria-expanded', 'true');
+        } else {
+            sec.classList.add('xs-collapsed');
+            collapsedSections.add(key);
+            if (head) head.setAttribute('aria-expanded', 'false');
+        }
+    });
+    updateToggleAllBtn();
+});
+
 function applyFilters() {
-    document.querySelectorAll('.xs-item').forEach((item) => {
+    document.querySelectorAll('#sections-root .xs-item').forEach((item) => {
         const sevMatch = !activeSeverity || item.dataset.severity === activeSeverity;
         const textMatch = !activeQuery || (item.dataset.search || '').includes(activeQuery);
         item.hidden = !(sevMatch && textMatch);
@@ -309,25 +540,100 @@ document.getElementById('finding-search').addEventListener('input', (e) => {
 });
 
 document.getElementById('btn-copy-link').addEventListener('click', async () => {
-    await navigator.clipboard.writeText(window.location.href);
+    const ok = await window.SentinelUI.copy(window.location.href, 'Share link copied!');
+    if (!ok) return;
     const btn = document.getElementById('btn-copy-link');
-    btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
-    setTimeout(() => (btn.innerHTML = '<i class="fas fa-link"></i> Copy Link'), 1800);
+    btn.innerHTML = '<i class="fas fa-check text-accent"></i> Copied!';
+    setTimeout(() => (btn.innerHTML = '<i class="fas fa-link"></i> Copy Share Link'), 1800);
 });
+
+function triggerBlobDownload(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function buildFallbackTxtReport(data) {
+    const { session = {}, scan = {}, findings = [] } = data || {};
+    const lines = [
+        '============================================================',
+        'SENTINELAC FORENSIC SCAN REPORT',
+        '============================================================',
+        `Session ID:  ${session.id || 'N/A'}`,
+        `Game:        ${session.game || 'N/A'} (${session.scanMode || 'deep'})`,
+        `Player:      ${session.playerTag || scan?.user_name || 'N/A'}`,
+        `Verdict:     ${scan?.verdict || session.status || 'N/A'}`,
+        `Completed:   ${scan?.completed_at || session.completedAt || 'In progress'}`,
+        `Windows:     ${scan?.windows_version || 'N/A'}`,
+        `Serial:      ${scan?.serial_number || 'N/A'}`,
+        '------------------------------------------------------------',
+        `Total Findings: ${findings.length}`,
+        '',
+    ];
+    for (const f of findings) {
+        lines.push(`[${String(f.severity || 'info').toUpperCase()}] [${f.section || 'indications'}] ${f.title}`);
+        if (f.detail) lines.push(`  Detail: ${f.detail}`);
+        if (f.sha256) lines.push(`  SHA256: ${f.sha256}`);
+        if (f.deviceId) lines.push(`  Device: ${f.deviceId}`);
+        if (f.eventTime) lines.push(`  Time:   ${f.eventTime}`);
+        lines.push('');
+    }
+    if (scan?.notes) {
+        lines.push('------------------------------------------------------------');
+        lines.push('STAFF NOTES:');
+        lines.push(scan.notes);
+    }
+    return lines.join('\n');
+}
+
+async function downloadReport(format) {
+    if (!lastReportData) return;
+    const sid = currentSessionId || lastReportData.session?.id || 'report';
+    const ext = format === 'json' ? 'json' : 'txt';
+    const mime = format === 'json' ? 'application/json;charset=utf-8' : 'text/plain;charset=utf-8';
+    const filename = `sentinelac-${sid}.${ext}`;
+
+    if (!currentIsDemo && currentSessionId) {
+        try {
+            const exported = await window.SentinelApi.exportScan(currentSessionId, format);
+            const content = typeof exported === 'string' ? exported : JSON.stringify(exported, null, 2);
+            triggerBlobDownload(filename, content, mime);
+            window.SentinelUI.toast(`Downloaded ${filename}`);
+            return;
+        } catch {
+            // Graceful client-side fallback if worker export endpoint is temporarily unavailable
+        }
+    }
+
+    const fallbackContent = format === 'json'
+        ? JSON.stringify(lastReportData, null, 2)
+        : buildFallbackTxtReport(lastReportData);
+    triggerBlobDownload(filename, fallbackContent, mime);
+    window.SentinelUI.toast(`Downloaded ${filename}`);
+}
+
+document.getElementById('btn-export-txt').addEventListener('click', () => downloadReport('txt'));
+document.getElementById('btn-export-json').addEventListener('click', () => downloadReport('json'));
 
 const notesInput = document.getElementById('staff-notes');
 notesInput.addEventListener('input', () => (notesInput.dataset.dirty = '1'));
 
 async function loadScan() {
+    clearTimeout(pollTimer);
     const params = new URLSearchParams(window.location.search);
     const id = params.get('id');
     const isDemo = params.get('demo') === '1' || !id;
+    currentSessionId = id || '';
+    currentIsDemo = isDemo;
 
     if (isDemo) {
         renderReport(window.SENTINEL_DEMO_SCAN);
-        document.getElementById('btn-save-notes').onclick = () => {
-            document.getElementById('notes-status').textContent = 'Demo mode — connect a Cloudflare Worker to persist notes.';
-        };
         return;
     }
 
@@ -341,18 +647,22 @@ async function loadScan() {
                 await window.SentinelApi.updateScanNotes(id, notesInput.value);
                 delete notesInput.dataset.dirty;
                 statusEl.textContent = 'Saved to Cloudflare D1.';
+                window.SentinelUI.toast('Staff notes saved');
             } catch (err) {
-                statusEl.textContent = `Save failed: ${err.message} (check Staff Token in Dashboard).`;
+                statusEl.textContent = `Save failed: ${err.message}`;
+                window.SentinelUI.toast(`Save failed: ${err.message}`, true);
             }
         };
 
-        if (data.session.status !== 'completed' && data.session.status !== 'expired') {
+        if (data.session && data.session.status !== 'completed' && data.session.status !== 'expired') {
             pollTimer = setTimeout(loadScan, 2500);
         }
     } catch (err) {
         const banner = document.getElementById('scan-banner');
         banner.hidden = false;
-        document.getElementById('banner-text').innerHTML = `<strong>Unable to load scan ${esc(id)}:</strong> ${esc(err.message)}. Check your Worker URL in <a href="dashboard.html">Dashboard</a>.`;
+        banner.className = 'xs-banner xs-banner-danger';
+        document.getElementById('banner-icon').className = 'fas fa-circle-exclamation';
+        document.getElementById('banner-text').innerHTML = `<strong>Unable to load scan ${esc(id)}:</strong> ${esc(err.message)}. Check your Worker URL in <a href="dashboard.html">Staff Dashboard</a>.`;
     }
 }
 

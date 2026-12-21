@@ -5,6 +5,7 @@ export interface Env {
   ADMIN_TOKEN: string;
   ALLOWED_ORIGIN?: string;
   PIN_TTL_MINUTES?: string;
+  FRONTEND_URL?: string;
 }
 
 export type FindingSection =
@@ -18,6 +19,8 @@ export type FindingSection =
 
 export type FindingSeverity = 'detection' | 'warning' | 'info';
 
+export type RuleType = 'string' | 'amcache_hash' | 'yara' | 'mft';
+
 export interface IncomingFinding {
   section?: FindingSection | string;
   category?: string;
@@ -29,6 +32,18 @@ export interface IncomingFinding {
   deviceId?: string;
   eventTime?: string;
   timestamp?: string | null;
+}
+
+export interface NormalizedFinding {
+  id: string;
+  section: FindingSection;
+  severity: FindingSeverity;
+  title: string;
+  detail: string;
+  docSlug: string;
+  sha256: string;
+  deviceId: string;
+  eventTime: string;
 }
 
 export interface CreateSessionRequest {
@@ -86,10 +101,39 @@ export interface CompleteScanRequest {
 }
 
 export interface CustomRuleInput {
-  ruleType: 'string' | 'amcache_hash' | 'yara' | 'mft';
+  ruleType: RuleType;
   name: string;
   targetProcess?: string;
   game?: string;
   pattern: string;
   severity?: 'detection' | 'warning';
+}
+
+export interface UpdateRuleInput {
+  enabled?: boolean | number;
+  name?: string;
+  pattern?: string;
+  severity?: 'detection' | 'warning';
+  ruleType?: RuleType;
+  targetProcess?: string;
+  game?: string;
+}
+
+export interface RateLimitRow {
+  key: string;
+  attempts: number;
+  window_start: number;
+  updated_at: string;
+}
+
+export interface ExportFindingRow {
+  id: string;
+  section: string;
+  severity: string;
+  title: string;
+  detail: string;
+  docSlug: string;
+  sha256: string;
+  deviceId: string;
+  eventTime: string;
 }
