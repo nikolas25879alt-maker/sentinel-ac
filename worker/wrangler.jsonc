@@ -2,6 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "sentinel-ac-api",
   "main": "src/index.ts",
+  "workers_dev": true,
   "compatibility_date": "2026-12-21",
   "observability": {
     "enabled": true,
