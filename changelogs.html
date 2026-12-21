@@ -41,7 +41,7 @@
         <div>
             <div class="xs-title">
                 <h1>Changelogs</h1>
-                <span class="chip chip-accent">Current Version: 4.1.0</span>
+                <span class="chip chip-accent">Current Version: 4.2.0</span>
             </div>
             <p class="xs-sub">Stay updated with the latest forensic detections, backend upgrades, and scanner improvements.</p>
         </div>
@@ -65,9 +65,26 @@
 <script>
 const RELEASES = [
     {
-        version: '4.1.0',
+        version: '4.2.0',
         date: 'December 21, 2026',
         latest: true,
+        features: [
+            'Enabled SeDebugPrivilege at scan start so memory scanning succeeds on protected Windows services (DPS, PcaSvc, SysMain, DiagTrack, Dnscache, MpsSvc, DusmSvc) + expanded MEM_PRIVATE | MEM_MAPPED scanning to unsigned live processes',
+            'Added multi-threaded DeepExecutableScanner.cs sweeping up to 8,000 candidate binaries & scripts across Downloads, Desktop, Documents, Temp, AppData, game folders, and secondary drives',
+            'Full Executed Binary Harvester (BAM/DAM, PCA, MuiCache, AppCompat Store, UserAssist) flagging Deleted Executed Files, Tampered Signatures, Notable Signed Tools/BYOVD, and Unsigned Executed Files with 1-click VirusTotal SHA-256 hashes',
+            'Deep Static Cheat Analyzer catching DLL/Process Injectors, External/Internal Cheat Capability combos, Known Cheat Loaders/Executors/JARs, Trace Cleaners & HWID Spoofers, and malicious .bat/.ps1/.ahk/.lua/.py script contents',
+            'Upgraded scan.html with Has VirusTotal Hash & Executed Files quick filter pills, crisp finding tags, and complete v4.2.0 Detection Docs coverage (74/74 scanner slugs)',
+        ],
+        improvements: [
+            'Strict self-exclusion (process path + Assembly.Location + SHA-256) so SentinelAC.exe never flags itself',
+            'Catalog-trusted Microsoft binaries skipped from generic heuristics while still checking BYOVD/RE tools and tampered embedded certificates',
+            'Deduplicates findings cleanly by SHA-256/path keeping highest severity and exact execution timestamps',
+        ],
+    },
+    {
+        version: '4.1.0',
+        date: 'December 21, 2026',
+        latest: false,
         features: [
             'Redesigned 3-step obsidian/emerald SentinelAC.exe UI: Scroll-to-Accept EULA (0% → 100% live badge, Decline & Exit, locked I Agree) → Zero-checkbox 6-digit PIN → Neutral 10s auto-close finish with zero result leaks to the player',
             'Added UsnJournalScanner.cs: native FSCTL_READ_USN_JOURNAL parser catching manually deleted Prefetch (.pf), deleted/edited FiveM .rpf files, deleted cheat/cleaner traces, and renamed executable extensions',

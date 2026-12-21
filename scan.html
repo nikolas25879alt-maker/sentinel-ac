@@ -108,10 +108,12 @@
 
     <div class="xs-jump" id="jump-bar" role="navigation" aria-label="Jump to a section"></div>
 
-    <div class="xs-filters" role="group" aria-label="Show only one severity">
+    <div class="xs-filters" role="group" aria-label="Filter scan findings">
         <button type="button" class="xs-filter xs-filter-detection" data-severity="detection" aria-pressed="false"><span class="xs-dot"></span> Detections</button>
         <button type="button" class="xs-filter xs-filter-warning" data-severity="warning" aria-pressed="false"><span class="xs-dot"></span> Warnings</button>
         <button type="button" class="xs-filter xs-filter-info" data-severity="info" aria-pressed="false"><span class="xs-dot"></span> Info</button>
+        <button type="button" class="xs-filter" id="filter-vt" aria-pressed="false"><i class="fas fa-shield-virus text-info"></i> Has VirusTotal Hash <span class="xs-count" id="cnt-vt">0</span></button>
+        <button type="button" class="xs-filter" id="filter-executed" aria-pressed="false"><i class="fas fa-terminal text-warn"></i> Executed Files <span class="xs-count" id="cnt-executed">0</span></button>
         <button type="button" class="btn btn-xs btn-ghost" id="btn-toggle-all" title="Collapse or expand all sections"><i class="fas fa-compress"></i> Collapse All</button>
         <input type="search" class="input xs-search-inline" id="finding-search" placeholder="Filter findings by keyword, hash, or path...">
     </div>
@@ -155,11 +157,49 @@ const esc = window.SentinelUI.esc;
 const collapsedSections = new Set();
 let activeSeverity = '';
 let activeQuery = '';
+let filterVtOnly = false;
+let filterExecutedOnly = false;
 let pollTimer = null;
 let lastReportData = null;
 let lastRenderFingerprint = '';
 let currentSessionId = '';
 let currentIsDemo = false;
+
+function extractSha256(f) {
+    const direct = (f.sha256 || '').trim();
+    if (/^[a-f0-9]{64}$/i.test(direct)) return direct.toLowerCase();
+    const inline = String(f.detail || '').match(/\b([a-f0-9]{64})\b/i);
+    return inline ? inline[1].toLowerCase() : '';
+}
+
+function isExecutedFinding(f) {
+    const slug = String(f.docSlug || '').toLowerCase();
+    const text = `${f.title || ''} ${f.detail || ''}`.toLowerCase();
+    return (
+        slug === 'unsigned-executed-file' ||
+        slug === 'executed-file-deleted' ||
+        slug === 'cheat-injector-binary' ||
+        slug === 'cheat-binary-detected' ||
+        slug === 'known-cheat-binary' ||
+        slug === 'trace-cleaner-ran' ||
+        slug === 'fivem-injector' ||
+        slug === 'yara-pe' ||
+        /unsigned executed|executed file|deleted off pc|injector|cheat binary|bam|pca|muicache|userassist/.test(text)
+    );
+}
+
+function buildFindingTag(f) {
+    const slug = String(f.docSlug || '').toLowerCase();
+    if (slug === 'cheat-injector-binary' || slug === 'fivem-injector') return '<span class="xs-tag xs-tag-danger">Injector</span>';
+    if (slug === 'cheat-binary-detected' || slug === 'known-cheat-binary') return '<span class="xs-tag xs-tag-danger">Cheat Binary</span>';
+    if (slug === 'trace-cleaner-ran') return '<span class="xs-tag xs-tag-danger">Cleaner / Spoofer</span>';
+    if (slug === 'etw-patched') return '<span class="xs-tag xs-tag-danger">ETW Patch</span>';
+    if (slug === 'fake-certificate') return '<span class="xs-tag xs-tag-danger">Invalid Sig</span>';
+    if (slug === 'executed-file-deleted') return '<span class="xs-tag xs-tag-warn">Deleted Executed</span>';
+    if (slug === 'unsigned-executed-file') return '<span class="xs-tag xs-tag-warn">Unsigned Executed</span>';
+    if (slug === 'recycle-bin-cheat') return '<span class="xs-tag xs-tag-danger">Recycle Bin</span>';
+    return '';
+}
 
 function buildDeviceHuntUrl(rawId) {
     const str = String(rawId || '');
@@ -386,6 +426,9 @@ function renderReport(data) {
     document.getElementById('val-info').textContent = infoCount;
     document.getElementById('val-total').textContent = totalCount;
 
+    document.getElementById('cnt-vt').textContent = findings.filter((f) => Boolean(extractSha256(f))).length;
+    document.getElementById('cnt-executed').textContent = findings.filter((f) => isExecutedFinding(f)).length;
+
     const pct = (n) => (totalCount ? Math.round((n / totalCount) * 100) : 0);
     document.getElementById('bar-det').style.width = `${pct(detCount)}%`;
     document.getElementById('bar-warn').style.width = `${pct(warnCount)}%`;
@@ -423,12 +466,15 @@ function renderReport(data) {
         const rows = items.length
             ? items.map((f) => {
                 const extras = buildSmartPills(s.key, f);
+                const hasVt = Boolean(extractSha256(f));
+                const isExec = isExecutedFinding(f);
+                const tagHtml = buildFindingTag(f);
                 const sevLabel = f.severity === 'detection' ? 'Detection' : f.severity === 'warning' ? 'Warning' : 'Info';
                 const searchBlob = `${f.title || ''} ${f.detail || ''} ${f.sha256 || ''} ${f.deviceId || ''} ${f.docSlug || ''}`.toLowerCase();
                 return `
-                    <li class="xs-item xs-item-${esc(f.severity)}" data-severity="${esc(f.severity)}" data-search="${esc(searchBlob)}">
+                    <li class="xs-item xs-item-${esc(f.severity)}" data-severity="${esc(f.severity)}" data-has-vt="${hasVt ? '1' : '0'}" data-executed="${isExec ? '1' : '0'}" data-search="${esc(searchBlob)}">
                         <div class="xs-item-main">
-                            <div class="xs-item-name">${esc(f.title)}</div>
+                            <div class="xs-item-name"><span>${esc(f.title)}</span>${tagHtml}</div>
                             <div class="xs-item-detail">${esc(f.detail)}</div>
                             ${extras.length ? `<div class="xs-item-extras">${extras.join('')}</div>` : ''}
                         </div>
@@ -519,19 +565,35 @@ document.getElementById('btn-toggle-all').addEventListener('click', () => {
 function applyFilters() {
     document.querySelectorAll('#sections-root .xs-item').forEach((item) => {
         const sevMatch = !activeSeverity || item.dataset.severity === activeSeverity;
+        const vtMatch = !filterVtOnly || item.dataset.hasVt === '1';
+        const execMatch = !filterExecutedOnly || item.dataset.executed === '1';
         const textMatch = !activeQuery || (item.dataset.search || '').includes(activeQuery);
-        item.hidden = !(sevMatch && textMatch);
+        item.hidden = !(sevMatch && vtMatch && execMatch && textMatch);
     });
 }
 
-document.querySelectorAll('.xs-filter').forEach((btn) => {
+document.querySelectorAll('.xs-filter[data-severity]').forEach((btn) => {
     btn.addEventListener('click', () => {
         const turningOn = btn.getAttribute('aria-pressed') !== 'true';
-        document.querySelectorAll('.xs-filter').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        document.querySelectorAll('.xs-filter[data-severity]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
         btn.setAttribute('aria-pressed', turningOn ? 'true' : 'false');
         activeSeverity = turningOn ? btn.dataset.severity : '';
         applyFilters();
     });
+});
+
+document.getElementById('filter-vt').addEventListener('click', (e) => {
+    const btn = e.currentTarget;
+    filterVtOnly = !filterVtOnly;
+    btn.setAttribute('aria-pressed', filterVtOnly ? 'true' : 'false');
+    applyFilters();
+});
+
+document.getElementById('filter-executed').addEventListener('click', (e) => {
+    const btn = e.currentTarget;
+    filterExecutedOnly = !filterExecutedOnly;
+    btn.setAttribute('aria-pressed', filterExecutedOnly ? 'true' : 'false');
+    applyFilters();
 });
 
 document.getElementById('finding-search').addEventListener('input', (e) => {

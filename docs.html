@@ -41,7 +41,7 @@
         <div>
             <div class="xs-title">
                 <h1>Detection Documentation</h1>
-                <span class="chip chip-accent">v4.1.0 Complete Coverage</span>
+                <span class="chip chip-accent">v4.2.0 Complete Coverage</span>
             </div>
             <p class="xs-sub">Every forensic flag emitted by SentinelAC explained &mdash; what artifact triggered it, how to read timestamps against logon time, and what constitutes confirmed evidence vs. human review.</p>
         </div>
@@ -69,6 +69,50 @@
 <script src="js/api.js"></script>
 <script>
 const DOCS = [
+    // ── v4.2.0 Deep Executed Binaries, Static Cheat Engine & Cleaners ──────
+    {
+        slug: 'cheat-injector-binary',
+        title: 'DLL / Process Injector Binary Detected',
+        severity: 'detection',
+        artifact: 'Deep Static PE Import & API Combo Analysis (Unsigned Binaries)',
+        body: 'An unsigned Windows executable or DLL combines high-confidence process injection APIs (e.g. OpenProcess + VirtualAllocEx + WriteProcessMemory + CreateRemoteThread / NtCreateThreadEx / SetWindowsHookEx / manual mapping stubs). Inspect the exact matched indicators and click the VirusTotal SHA-256 badge.'
+    },
+    {
+        slug: 'cheat-binary-detected',
+        title: 'Cheat Capability Binary Detected (External / Internal)',
+        severity: 'detection',
+        artifact: 'Deep Static PE String & Import Analysis (RPM/WPM + Aimbot/ESP/ImGui/MinHook)',
+        body: 'An unsigned binary contains high-confidence game cheat capability combinations such as ReadProcessMemory/WriteProcessMemory paired with aimbot/ESP/triggerbot/silent-aim strings, overlay/ImGui menus, or MinHook/Detours hooking engines. Includes exact path, execution timestamp (if executed), and SHA-256.'
+    },
+    {
+        slug: 'known-cheat-binary',
+        title: 'Known Cheat Loader / Executor / Brand Binary Found',
+        severity: 'detection',
+        artifact: 'Deep Multi-Threaded Disk Sweep & Executed Binary Static Signatures',
+        body: 'An unsigned executable, DLL, JAR, or script matches known cheat loader, executor, spoofer, DMA, or kernel mapper brand signatures (e.g. Gosth, Skript, Susano, Eulen, RedEngine, Vape, Solara, Neverlose, PCILeech, KDMapper). Check the path and VirusTotal SHA-256 pill.'
+    },
+    {
+        slug: 'trace-cleaner-ran',
+        title: 'Trace Cleaner / HWID Spoofer Binary Or Script Found',
+        severity: 'detection',
+        artifact: 'Unsigned PE Static Combos & .bat/.cmd/.ps1/.vbs Script Content Inspection',
+        body: 'Detects unsigned executables or scripts containing explicit anti-forensic trace cleaning or HWID spoofing logic (e.g. fsutil usn deletejournal, wevtutil cl, SRUDB/Amcache/BAM wiping, AMIDEWIN/SMBIOS/VolumeID spoofing, or Shadow Copy deletion).'
+    },
+    {
+        slug: 'executed-file-deleted',
+        title: 'Executed Binary Deleted Off PC',
+        severity: 'warning',
+        artifact: 'BAM/DAM, PCA, MuiCache, AppCompat Store & UserAssist Execution History',
+        body: 'Windows execution logs prove this binary was launched on the machine (with an exact timestamp), but the file has since been deleted from disk. High severity when the filename matches known cheat/cleaner tools; Warning when recently executed from Downloads, Desktop, Temp, AppData, or secondary drives.'
+    },
+    {
+        slug: 'unsigned-executed-file',
+        title: 'Unsigned Executed Binary (VirusTotal Ready)',
+        severity: 'warning',
+        artifact: 'BAM/DAM, PCA, MuiCache, UserAssist + Authenticode / Windows Catalog Verification',
+        body: 'An executable or DLL that ran on this PC has no valid Authenticode or Windows Catalog signature. Even if static cheat signatures did not trigger, SentinelAC surfaces it with its full SHA-256 hash so staff can verify it on VirusTotal in one click.'
+    },
+
     // ── v4.1.0 Deep USN, Recycle Bin, ETW, Amcache & Multi-Browser Engine ──
     {
         slug: 'prefetch-manually-deleted',

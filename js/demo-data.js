@@ -217,6 +217,23 @@ window.SENTINEL_DEMO_SCAN = {
     {
       section: 'suspicious',
       severity: 'warning',
+      title: 'Unsigned Executed File',
+      detail: 'C:\\Users\\Sam\\AppData\\Local\\Temp\\ext_helper.exe (Executed via BAM)',
+      docSlug: 'unsigned-executed-file',
+      sha256: 'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3',
+      eventTime: '2026-12-21 18:22:09',
+    },
+    {
+      section: 'suspicious',
+      severity: 'warning',
+      title: 'Executed File Deleted Off PC',
+      detail: 'Deleted Off PC (BAM): C:\\Users\\Sam\\Downloads\\temp_mapper.exe',
+      docSlug: 'executed-file-deleted',
+      eventTime: '2026-12-21 18:20:44',
+    },
+    {
+      section: 'suspicious',
+      severity: 'warning',
       title: 'Vulnerable Driver Found (BYOVD)',
       detail: 'Off Disk (Amcache): C:\\Users\\Sam\\AppData\\Local\\Temp\\drv\\iqvw64e.sys',
       docSlug: 'vulnerable-driver',

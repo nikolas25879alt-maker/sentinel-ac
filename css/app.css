@@ -274,7 +274,25 @@
 .xs-item-info { border-left-color: var(--line-strong); }
 
 .xs-item-main { flex: 1; min-width: 0; }
-.xs-item-name { font-size: var(--fs-13); font-weight: 500; color: var(--text); }
+.xs-item-name { font-size: var(--fs-13); font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.xs-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 7px;
+    border-radius: var(--r-xs);
+    border: 1px solid var(--line-strong);
+    background: var(--surface-raised);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+.xs-tag-danger { border-color: rgba(244, 82, 92, 0.38); background: var(--danger-dim); color: var(--danger); }
+.xs-tag-warn { border-color: rgba(240, 169, 46, 0.38); background: var(--warn-dim); color: var(--warn); }
+.xs-tag-info { border-color: rgba(71, 166, 245, 0.38); background: var(--info-dim); color: var(--info); }
 .xs-item-detail {
     margin-top: 2px;
     font-family: var(--font-mono);
