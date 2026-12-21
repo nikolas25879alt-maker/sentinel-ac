@@ -39,49 +39,31 @@
         <div>
             <div class="xs-title">
                 <h1>Staff Dashboard</h1>
-                <span class="chip chip-warn" id="conn-badge">Checking Auth...</span>
+                <span class="chip chip-warn" id="conn-badge">Not Signed In</span>
             </div>
-            <p class="xs-sub">Sign in with Discord or your Master Token, generate 6-digit PINs, watch live scans, and manage custom YARA/string rules.</p>
+            <p class="xs-sub">Sign in with your Admin Token to generate 6-digit PINs, watch live scans, and sync custom detection rules.</p>
         </div>
         <div class="xs-actions">
-            <div id="user-pill" hidden style="display:flex;align-items:center;gap:8px;">
-                <img id="user-avatar" src="" alt="" style="width:26px;height:26px;border-radius:50%;border:1px solid var(--line-strong);display:none;">
-                <span id="user-name" class="white" style="font-size:13px;font-weight:600;"></span>
-                <span id="user-role" class="chip chip-accent"></span>
-                <button type="button" class="btn btn-sm" id="btn-logout"><i class="fas fa-right-from-bracket"></i> Logout</button>
-            </div>
             <a href="admin.html" class="btn btn-sm" id="btn-admin-link" hidden><i class="fas fa-crown text-accent"></i> Admin Panel</a>
+            <button type="button" class="btn btn-sm" id="btn-logout" hidden><i class="fas fa-right-from-bracket"></i> Sign Out</button>
             <button type="button" class="btn btn-sm" id="btn-refresh"><i class="fas fa-rotate"></i> Refresh</button>
         </div>
     </div>
 
-    <div class="xs-banner" id="auth-alert" hidden>
-        <i class="fas fa-triangle-exclamation"></i>
-        <div id="auth-alert-text"></div>
-    </div>
-
     <div class="dash-grid">
-        <!-- Left Column: Auth + Generate PIN -->
         <div>
-            <section class="panel" id="auth-panel">
+            <section class="panel" id="connection">
                 <div class="panel-head">
-                    <h2><i class="fas fa-lock text-accent"></i> Sign In</h2>
+                    <h2><i class="fas fa-lock text-accent"></i> Admin Token Sign In</h2>
                 </div>
                 <div class="panel-body">
-                    <button type="button" class="btn" id="btn-discord-login" style="width:100%;background:#5865F2;border-color:#5865F2;color:#fff;font-weight:600;margin-bottom:14px;">
-                        <i class="fab fa-discord"></i> Login with Discord
-                    </button>
-                    <div id="discord-hint" class="text-muted" style="font-size:11px;margin-bottom:14px;display:none;">
-                        Discord OAuth2 ready once <code>DISCORD_CLIENT_ID</code> &amp; <code>DISCORD_CLIENT_SECRET</code> are set on the Worker. Use your Master Token below in the meantime.
-                    </div>
-
                     <div class="field">
                         <label for="cfg-api">Cloudflare Worker API URL</label>
                         <input class="input mono" id="cfg-api" placeholder="https://sentinel-ac-api.nikolas25879alt.workers.dev">
                     </div>
                     <div class="field">
-                        <label for="cfg-token">Master Token (ADMIN_TOKEN) or Session Token</label>
-                        <input class="input mono" type="password" id="cfg-token" placeholder="Paste your ADMIN_TOKEN">
+                        <label for="cfg-token">Admin Token (ADMIN_TOKEN)</label>
+                        <input class="input mono" type="password" id="cfg-token" placeholder="Enter your ADMIN_TOKEN">
                     </div>
                     <button type="button" class="btn btn-primary" style="width: 100%;" id="btn-save-conn"><i class="fas fa-plug"></i> Connect &amp; Sign In</button>
                     <div id="conn-msg" class="text-muted" style="font-size: 12px; margin-top: 8px;"></div>
@@ -116,8 +98,8 @@
                         </select>
                     </div>
                     <div class="field">
-                        <label for="pin-player">Player Tag / Discord (optional)</label>
-                        <input class="input" id="pin-player" placeholder="e.g. Player#1234">
+                        <label for="pin-player">Player Tag / Name (optional)</label>
+                        <input class="input" id="pin-player" placeholder="e.g. Player123">
                     </div>
                     <button type="button" class="btn btn-primary" style="width: 100%;" id="btn-gen-pin"><i class="fas fa-plus"></i> Generate 6-Digit PIN</button>
 
@@ -133,7 +115,6 @@
             </section>
         </div>
 
-        <!-- Right Column: Sessions, Scans, Custom Rules -->
         <div>
             <section class="panel">
                 <div class="panel-head">
@@ -141,12 +122,8 @@
                 </div>
                 <div class="table-wrap">
                     <table class="data-table">
-                        <thead>
-                            <tr><th>PIN</th><th>Game</th><th>Player</th><th>Staff</th><th>Status</th><th>Action</th></tr>
-                        </thead>
-                        <tbody id="sessions-body">
-                            <tr><td colspan="6" class="text-muted">Sign in to view PIN sessions.</td></tr>
-                        </tbody>
+                        <thead><tr><th>PIN</th><th>Game</th><th>Player</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody id="sessions-body"><tr><td colspan="5" class="text-muted">Sign in with Admin Token to view PIN sessions.</td></tr></tbody>
                     </table>
                 </div>
             </section>
@@ -154,23 +131,17 @@
             <section class="panel">
                 <div class="panel-head">
                     <h2><i class="fas fa-file-shield text-accent"></i> Saved Scan Reports</h2>
-                    <div style="display:flex;gap:8px;">
-                        <select class="select" id="filter-verdict" style="width:auto;padding:4px 8px;font-size:12px;">
-                            <option value="All">All Verdicts</option>
-                            <option value="FLAGGED">Flagged</option>
-                            <option value="REVIEW">Review</option>
-                            <option value="CLEAN">Clean</option>
-                        </select>
-                    </div>
+                    <select class="select" id="filter-verdict" style="width:auto;padding:4px 8px;font-size:12px;">
+                        <option value="All">All Verdicts</option>
+                        <option value="FLAGGED">Flagged</option>
+                        <option value="REVIEW">Review</option>
+                        <option value="CLEAN">Clean</option>
+                    </select>
                 </div>
                 <div class="table-wrap">
                     <table class="data-table">
-                        <thead>
-                            <tr><th>Session</th><th>Game</th><th>Player / PC</th><th>Verdict</th><th>D / W / I</th><th>Completed</th></tr>
-                        </thead>
-                        <tbody id="scans-body">
-                            <tr><td colspan="6" class="text-muted">Sign in to view saved scans, or <a href="scan.html?demo=1">open Example Scan</a>.</td></tr>
-                        </tbody>
+                        <thead><tr><th>Session</th><th>Game</th><th>Player / PC</th><th>Verdict</th><th>D / W / I</th><th>Completed</th></tr></thead>
+                        <tbody id="scans-body"><tr><td colspan="6" class="text-muted">Sign in to view saved scans, or <a href="scan.html?demo=1">open Example Scan</a>.</td></tr></tbody>
                     </table>
                 </div>
             </section>
@@ -250,59 +221,24 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 document.getElementById('cfg-api').value = window.getApiBase();
 document.getElementById('cfg-token').value = window.getStaffToken();
 
-const oauthErr = sessionStorage.getItem('sentinel_auth_error');
-if (oauthErr) {
-    sessionStorage.removeItem('sentinel_auth_error');
-    const a = document.getElementById('auth-alert');
-    a.hidden = false;
-    document.getElementById('auth-alert-text').textContent = `Discord login error: ${oauthErr}`;
-}
-
 async function refreshAll() {
     const badge = document.getElementById('conn-badge');
     const msg = document.getElementById('conn-msg');
-    if (!window.getApiBase()) {
-        badge.textContent = 'No API URL';
+    if (!window.getApiBase() || !window.getStaffToken()) {
+        badge.textContent = 'Not Signed In';
         badge.className = 'chip chip-warn';
+        document.getElementById('btn-logout').hidden = true;
+        document.getElementById('btn-admin-link').hidden = true;
         return;
     }
 
     try {
-        const me = await window.SentinelApi.getMe();
-        if (!me.discordOAuthEnabled) {
-            document.getElementById('discord-hint').style.display = 'block';
-        }
-        document.getElementById('btn-discord-login').onclick = () => {
-            if (!me.discordOAuthEnabled) {
-                alert('Discord OAuth2 is not configured on the Worker yet. Open Admin Panel -> Discord OAuth2 Setup for the 2-command setup, or sign in with your Master ADMIN_TOKEN below.');
-                return;
-            }
-            window.location.href = window.SentinelApi.getDiscordLoginUrl();
-        };
-
-        if (!me.authenticated || !me.user) {
-            badge.textContent = 'Not Signed In';
-            badge.className = 'chip chip-warn';
-            document.getElementById('user-pill').hidden = true;
-            document.getElementById('btn-admin-link').hidden = true;
-            return;
-        }
-
-        // Signed in!
-        badge.textContent = 'Connected (Cloudflare D1)';
+        await window.SentinelApi.verifyAuth();
+        badge.textContent = 'Connected (Admin Token)';
         badge.className = 'chip chip-accent';
-        msg.textContent = `Signed in as ${me.user.globalName || me.user.username} (${me.user.role})`;
-
-        const pill = document.getElementById('user-pill');
-        pill.hidden = false;
-        document.getElementById('user-name').textContent = me.user.globalName || me.user.username;
-        document.getElementById('user-role').textContent = me.user.role.toUpperCase();
-        if (me.user.avatarUrl) {
-            const img = document.getElementById('user-avatar');
-            img.src = me.user.avatarUrl;
-            img.style.display = 'block';
-        }
-        document.getElementById('btn-admin-link').hidden = me.user.role !== 'admin';
+        msg.textContent = 'Authenticated with Cloudflare Workers + D1.';
+        document.getElementById('btn-logout').hidden = false;
+        document.getElementById('btn-admin-link').hidden = false;
 
         const verdict = document.getElementById('filter-verdict').value;
         const [sessData, scanData, rulesData] = await Promise.all([
@@ -320,12 +256,11 @@ async function refreshAll() {
                         <td class="mono white"><strong>${esc(s.pin)}</strong></td>
                         <td>${esc(s.game)} <span class="text-muted">(${esc(s.scanMode)})</span></td>
                         <td>${esc(s.playerTag || '—')}</td>
-                        <td class="text-muted">${esc(s.createdBy || 'staff')}</td>
                         <td><span class="chip ${chipClass}">${esc(s.status)} ${s.status === 'scanning' ? s.progressPercent + '%' : ''}</span></td>
                         <td><a class="btn btn-sm" href="scan.html?id=${encodeURIComponent(s.id)}">Open</a></td>
                     </tr>`;
             }).join('')
-            : '<tr><td colspan="6" class="text-muted">No sessions yet. Generate your first 6-digit PIN on the left.</td></tr>';
+            : '<tr><td colspan="5" class="text-muted">No sessions yet. Generate your first 6-digit PIN on the left.</td></tr>';
 
         const scBody = document.getElementById('scans-body');
         scBody.innerHTML = (scanData.scans || []).length
@@ -355,7 +290,7 @@ async function refreshAll() {
                 </tr>`).join('')
             : '<tr><td colspan="5" class="text-muted">No custom rules defined yet (1,100+ built-in rules already run inside SentinelAC.exe).</td></tr>';
     } catch (err) {
-        badge.textContent = 'Connection Error';
+        badge.textContent = 'Invalid Token';
         badge.className = 'chip chip-danger';
         msg.textContent = err.message;
     }
@@ -368,8 +303,8 @@ document.getElementById('btn-save-conn').addEventListener('click', () => {
     refreshAll();
 });
 
-document.getElementById('btn-logout').addEventListener('click', async () => {
-    await window.SentinelApi.logout();
+document.getElementById('btn-logout').addEventListener('click', () => {
+    window.SentinelApi.logout();
     document.getElementById('cfg-token').value = '';
     refreshAll();
 });

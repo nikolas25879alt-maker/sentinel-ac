@@ -41,7 +41,7 @@
                 <h1><i class="fas fa-crown text-accent"></i> Admin Panel</h1>
                 <span class="chip chip-accent" id="admin-status">Loading...</span>
             </div>
-            <p class="xs-sub">Manage Discord staff roles, bulk-import string/YARA detection rules, delete scans, and inspect audit logs.</p>
+            <p class="xs-sub">Bulk-import string/YARA/Amcache rules, manage saved scans, and inspect audit logs using your Admin Token.</p>
         </div>
         <div class="xs-actions">
             <button type="button" class="btn btn-sm" id="btn-refresh-admin"><i class="fas fa-rotate"></i> Refresh</button>
@@ -56,9 +56,9 @@
     <section class="xs-verdict" style="margin-bottom: 24px;">
         <div class="xs-verdict-grid">
             <div class="xs-tile">
-                <span class="xs-tile-label">Discord Users</span>
-                <span class="xs-tile-value" id="kpi-users">0</span>
-                <span class="xs-tile-hint"><span id="kpi-staff">0</span> active staff/admin</span>
+                <span class="xs-tile-label">Active PINs</span>
+                <span class="xs-tile-value" id="kpi-active">0</span>
+                <span class="xs-tile-hint">Waiting / Scanning</span>
             </div>
             <div class="xs-tile">
                 <span class="xs-tile-label">Total Scans</span>
@@ -78,42 +78,6 @@
         </div>
     </section>
 
-    <div class="card-grid-2">
-        <!-- Discord Users & Role Management -->
-        <section class="panel">
-            <div class="panel-head">
-                <h2><i class="fab fa-discord text-accent"></i> Discord Users &amp; Staff Roles</h2>
-            </div>
-            <div class="table-wrap">
-                <table class="data-table">
-                    <thead><tr><th>User</th><th>Discord ID</th><th>Role</th><th>Actions</th></tr></thead>
-                    <tbody id="users-body"><tr><td colspan="4" class="text-muted">No Discord users have logged in yet.</td></tr></tbody>
-                </table>
-            </div>
-        </section>
-
-        <!-- Discord OAuth2 Setup Card -->
-        <section class="panel">
-            <div class="panel-head">
-                <h2><i class="fas fa-gears text-accent"></i> Discord OAuth2 Setup</h2>
-                <span class="chip" id="oauth-chip">Checking...</span>
-            </div>
-            <div class="panel-body">
-                <p class="text-secondary" style="font-size:13px;margin-bottom:12px;">
-                    To enable one-click <strong>Login with Discord</strong>, create an app at
-                    <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">Discord Developer Portal</a>
-                    and add this exact OAuth2 Redirect URI:
-                </p>
-                <pre style="font-size:12px;margin-bottom:12px;"><code id="oauth-redirect-uri">https://sentinel-ac-api.nikolas25879alt.workers.dev/api/auth/discord/callback</code></pre>
-                <p class="text-secondary" style="font-size:12px;margin-bottom:8px;">Then set these 2 Wrangler secrets inside <code>worker/</code>:</p>
-                <pre style="font-size:11px;"><code>npx wrangler secret put DISCORD_CLIENT_ID
-npx wrangler secret put DISCORD_CLIENT_SECRET</code></pre>
-                <p class="text-muted" style="font-size:11px;margin-top:8px;">The very first Discord user who logs in is automatically promoted to <strong>Admin</strong>.</p>
-            </div>
-        </section>
-    </div>
-
-    <!-- Bulk Rule Importer -->
     <section class="panel" id="bulk-rules">
         <div class="panel-head">
             <h2><i class="fas fa-file-import text-accent"></i> Bulk Rule Importer (Name:::Pattern)</h2>
@@ -159,7 +123,6 @@ npx wrangler secret put DISCORD_CLIENT_SECRET</code></pre>
         </div>
     </section>
 
-    <!-- Scan Moderation & Audit Logs -->
     <div class="card-grid-2">
         <section class="panel">
             <div class="panel-head">
@@ -179,8 +142,8 @@ npx wrangler secret put DISCORD_CLIENT_SECRET</code></pre>
             </div>
             <div class="table-wrap">
                 <table class="data-table">
-                    <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Detail</th></tr></thead>
-                    <tbody id="audit-body"><tr><td colspan="4" class="text-muted">Loading...</td></tr></tbody>
+                    <thead><tr><th>Time</th><th>Action</th><th>Detail</th></tr></thead>
+                    <tbody id="audit-body"><tr><td colspan="3" class="text-muted">Loading...</td></tr></tbody>
                 </table>
             </div>
         </section>
@@ -199,68 +162,27 @@ npx wrangler secret put DISCORD_CLIENT_SECRET</code></pre>
 <script>
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-document.getElementById('oauth-redirect-uri').textContent = `${window.getApiBase()}/api/auth/discord/callback`;
-
 async function loadAdmin() {
     const status = document.getElementById('admin-status');
     const errBox = document.getElementById('admin-error');
     errBox.hidden = true;
 
     try {
-        const me = await window.SentinelApi.getMe();
-        const oChip = document.getElementById('oauth-chip');
-        oChip.textContent = me.discordOAuthEnabled ? 'Active' : 'Secrets Needed';
-        oChip.className = me.discordOAuthEnabled ? 'chip chip-accent' : 'chip chip-warn';
-
-        if (!me.authenticated || me.user?.role !== 'admin') {
-            status.textContent = 'Admin Auth Required';
-            status.className = 'chip chip-danger';
-            errBox.hidden = false;
-            document.getElementById('admin-error-text').innerHTML =
-                'You must sign in as an <strong>Admin</strong> (via Discord OAuth2 or Master <code>ADMIN_TOKEN</code>) in the <a href="dashboard.html">Staff Dashboard</a> first.';
-            return;
-        }
-
-        const [overview, usersRes, scansRes] = await Promise.all([
+        const [overview, scansRes] = await Promise.all([
             window.SentinelApi.getAdminOverview(),
-            window.SentinelApi.listUsers(),
-            window.SentinelApi.listScans({ limit: 30 }),
+            window.SentinelApi.listScans({ limit: 40 }),
         ]);
 
-        status.textContent = `Admin: ${me.user.globalName || me.user.username}`;
+        status.textContent = 'Admin Connected';
         status.className = 'chip chip-accent';
 
         const st = overview.stats || {};
-        document.getElementById('kpi-users').textContent = st.totalUsers ?? 0;
-        document.getElementById('kpi-staff').textContent = st.activeStaff ?? 0;
+        document.getElementById('kpi-active').textContent = st.activeSessions ?? 0;
         document.getElementById('kpi-scans').textContent = st.totalScans ?? 0;
         document.getElementById('kpi-flagged').textContent = st.flaggedScans ?? 0;
         document.getElementById('kpi-detections').textContent = st.totalDetections ?? 0;
         document.getElementById('kpi-rules').textContent = st.activeRules ?? 0;
 
-        // Users table
-        const uBody = document.getElementById('users-body');
-        uBody.innerHTML = (usersRes.users || []).length
-            ? usersRes.users.map((u) => `
-                <tr>
-                    <td class="white"><strong>${esc(u.globalName || u.username)}</strong> ${u.banned ? '<span class="chip chip-danger">BANNED</span>' : ''}</td>
-                    <td class="mono" style="font-size:11px;">${esc(u.discordId)}</td>
-                    <td>
-                        <select class="select" style="width:auto;padding:3px 6px;font-size:12px;" onchange="setUserRole('${esc(u.id)}', this.value)">
-                            <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>admin</option>
-                            <option value="staff" ${u.role === 'staff' ? 'selected' : ''}>staff</option>
-                            <option value="viewer" ${u.role === 'viewer' ? 'selected' : ''}>viewer</option>
-                        </select>
-                    </td>
-                    <td>
-                        <button class="btn btn-sm ${u.banned ? '' : 'btn-danger'}" onclick="toggleBan('${esc(u.id)}', ${!u.banned})">
-                            ${u.banned ? 'Unban' : 'Ban'}
-                        </button>
-                    </td>
-                </tr>`).join('')
-            : '<tr><td colspan="4" class="text-muted">No Discord users yet. Once someone signs in with Discord, they appear here.</td></tr>';
-
-        // Scans table
         const scBody = document.getElementById('admin-scans-body');
         scBody.innerHTML = (scansRes.scans || []).length
             ? scansRes.scans.map((sc) => `
@@ -272,27 +194,24 @@ async function loadAdmin() {
                 </tr>`).join('')
             : '<tr><td colspan="4" class="text-muted">No saved scans yet.</td></tr>';
 
-        // Audit logs
         const aBody = document.getElementById('audit-body');
         aBody.innerHTML = (overview.auditLogs || []).length
             ? overview.auditLogs.map((l) => `
                 <tr>
                     <td class="mono" style="font-size:11px;">${esc((l.createdAt || '').replace('T', ' ').slice(5, 19))}</td>
-                    <td class="white">${esc(l.actor)}</td>
                     <td><span class="chip">${esc(l.action)}</span></td>
                     <td class="text-muted" style="font-size:12px;">${esc(l.detail || l.target)}</td>
                 </tr>`).join('')
-            : '<tr><td colspan="4" class="text-muted">No audit events recorded yet.</td></tr>';
+            : '<tr><td colspan="3" class="text-muted">No audit events recorded yet.</td></tr>';
     } catch (err) {
-        status.textContent = 'Error';
+        status.textContent = 'Admin Auth Required';
         status.className = 'chip chip-danger';
         errBox.hidden = false;
-        document.getElementById('admin-error-text').textContent = err.message;
+        document.getElementById('admin-error-text').innerHTML =
+            'Sign in with your <strong>Admin Token</strong> in the <a href="dashboard.html">Staff Dashboard</a> first.';
     }
 }
 
-window.setUserRole = async (id, role) => { await window.SentinelApi.updateUser(id, { role }); loadAdmin(); };
-window.toggleBan = async (id, banned) => { await window.SentinelApi.updateUser(id, { banned }); loadAdmin(); };
 window.delScan = async (sid) => {
     if (!confirm(`Delete scan ${sid} permanently?`)) return;
     await window.SentinelApi.deleteScan(sid);

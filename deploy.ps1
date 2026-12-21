@@ -48,8 +48,8 @@ if ($deployOut -match "(https://[a-zA-Z0-9-]+\.[a-zA-Z0-9-]+\.workers\.dev)") {
     $workerUrl = $Matches[1]
     Write-Host "`nLIVE WORKER URL: $workerUrl" -ForegroundColor Green
 
-    # Auto-write into site/js/config.js and next to the built EXE
-    $cfgJs = "$PSScriptRoot\site\js\config.js"
+    # Auto-write into js/config.js and next to the built EXE
+    $cfgJs = "$PSScriptRoot\js\config.js"
     (Get-Content $cfgJs -Raw) -replace "DEFAULT_API_BASE:\s*'[^']*'", "DEFAULT_API_BASE: '$workerUrl'" | Set-Content $cfgJs -Encoding UTF8
 
     $exeDir = "C:\Users\nikol.PRACKA\Desktop\testos\Ocean-ac-WORKING\bin\x64\Release"

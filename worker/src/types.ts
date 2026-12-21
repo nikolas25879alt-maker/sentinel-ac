@@ -5,22 +5,6 @@ export interface Env {
   ADMIN_TOKEN: string;
   ALLOWED_ORIGIN?: string;
   PIN_TTL_MINUTES?: string;
-  FRONTEND_URL?: string;
-  DISCORD_CLIENT_ID?: string;
-  DISCORD_CLIENT_SECRET?: string;
-  ADMIN_DISCORD_IDS?: string;
-}
-
-export type UserRole = 'admin' | 'staff' | 'viewer';
-
-export interface AuthActor {
-  kind: 'master_token' | 'discord';
-  userId: string;
-  discordId?: string;
-  username: string;
-  globalName?: string;
-  avatarUrl?: string;
-  role: UserRole;
 }
 
 export type FindingSection =
@@ -51,7 +35,6 @@ export interface CreateSessionRequest {
   game?: string;
   scanMode?: 'quick' | 'deep';
   playerTag?: string;
-  createdBy?: string;
 }
 
 export interface VerifyPinRequest {

@@ -27,8 +27,9 @@
         <a href="docs.html" class="active">Detection Docs</a>
         <a href="tools.html">Free Tools</a>
         <a href="changelogs.html">Changelogs</a>
+        <a href="admin.html">Admin Panel</a>
         <div class="nav-buttons">
-            <a href="dashboard.html" class="btn btn-primary btn-sm"><i class="fas fa-terminal"></i> Staff Dashboard</a>
+            <a href="dashboard.html" class="btn btn-primary btn-sm"><i class="fas fa-terminal"></i> Dashboard</a>
         </div>
     </div>
 </nav>
@@ -188,6 +189,83 @@ const DOCS = [
         severity: 'detection',
         artifact: 'PE Headers, Section Entropy, .NET Obfuscator Markers, Win32 Input APIs',
         body: 'Flags Windows executables disguised under fake/missing extensions (pe_with_not_pe.yar), unsigned VMProtect/Themida/UPX/ConfuserEx packed binaries (obf.yar), and autoclickers combining Win32 input APIs with CPS/jitter strings (clicker.yar). Every flagged file includes its SHA-256 hash with a direct VirusTotal lookup button.'
+    },
+    {
+        slug: 'unsigned-driver-running',
+        title: 'Unsigned / Deleted / Serviceless Kernel Driver Running',
+        severity: 'detection',
+        artifact: 'EnumDeviceDrivers, GetDeviceDriverFileNameW, Authenticode, SCM Services',
+        body: 'Enumerates every currently loaded kernel driver and flags drivers missing on disk (deleted-driver-running), drivers failing Authenticode verification (unsigned-driver-running), boot-start overrides (boot-driver-override), and drivers without a matching SCM service (driver-without-service).'
+    },
+    {
+        slug: 'driver-signing-boot-config',
+        title: 'Driver Signing Bypass / Test Signing / EFI Bootloader',
+        severity: 'detection',
+        artifact: 'bcdedit /enum {current}, bcdedit /enum firmware, SystemCodeIntegrityInformation',
+        body: 'Detects BCD nointegritychecks=Yes, testsigning=Yes, kernel debug=Yes, and non-Microsoft EFI firmware boot paths used by bootkits and EFI cheats.'
+    },
+    {
+        slug: 'asar-vulnerability',
+        title: 'Discord ASAR Vulnerability Bypass',
+        severity: 'detection',
+        artifact: 'Discord discord_desktop_core/index.js',
+        body: 'Detects tampering in Discord core index.js used to inject JavaScript cheat loaders or credential/overlay hooks via Discord ASAR loading.'
+    },
+    {
+        slug: 'uac-bypass',
+        title: 'UAC Bypass / COM Hijack / Extension Handler / WMI Persistence',
+        severity: 'detection',
+        artifact: 'HKCU\\Software\\Classes\\ms-settings, CLSID, regfile/cplfile, root\\subscription',
+        body: 'Audits fodhelper/eventvwr UAC bypass keys, HKCU COM CLSID InprocServer32 hijacks, modified .reg/.cpl/.msi handlers, and permanent WMI CommandLineEventConsumer subscriptions.'
+    },
+    {
+        slug: 'fake-certificate',
+        title: 'Fake / Self-Signed Imposter Certificate',
+        severity: 'detection',
+        artifact: 'CurrentUser\\Root Certificate Store',
+        body: 'Flags self-signed or user-installed root certificates impersonating Microsoft, NVIDIA, Intel, Valve, BattlEye, EasyAntiCheat, or Riot Games used by certificate spoofers.'
+    },
+    {
+        slug: 'powershell-exploit-found',
+        title: 'PowerShell Logging Disabled / Shrunk / Profile Scripts',
+        severity: 'detection',
+        artifact: 'WINEVT PowerShell/Operational Channel & Microsoft.PowerShell_profile.ps1',
+        body: 'Detects disabled PowerShell Operational logging, shrunk MaxSize (<1 MB), and PowerShell auto-run profile scripts.'
+    },
+    {
+        slug: 'usn-bypass-folder-found',
+        title: 'USN Bypass Folder Mount / Letterless Volume / FAT32 Drive / ADS / Junctions',
+        severity: 'detection',
+        artifact: 'Win32_Volume, NTFS FindFirstStreamW, FileAttributes.ReparsePoint, FAT32 Drives',
+        body: 'Catches volumes mounted inside NTFS folders (USN bypass), mounted letterless volumes, recently modified executables on FAT32/exFAT drives, hidden NTFS Alternate Data Streams (ADS), and directory junctions.'
+    },
+    {
+        slug: 'prefetch-duplicate-hash',
+        title: 'Prefetch Missing / Disabled / Read-Only / Duplicate Hash Bypass',
+        severity: 'warning',
+        artifact: 'C:\\Windows\\Prefetch\\*.pf & PrefetchParameters',
+        body: 'Detects missing Prefetch folder, EnablePrefetcher=0, Read-Only or zero-byte .pf files, and duplicate 8-char Prefetch hashes across differently named executables.'
+    },
+    {
+        slug: 'eventlog-readonly',
+        title: 'EventLog Read-Only / Debugged Frozen Service / Defender Driver Disabled',
+        severity: 'detection',
+        artifact: 'winevt\\Logs\\*.evtx, Service Threads, WdFilter/WdNisDrv/WinDefend',
+        body: 'Flags Read-Only EVTX log files, critical forensic services with all threads suspended (frozen by a debugger/bypass), and disabled Windows Defender kernel filter drivers.'
+    },
+    {
+        slug: 'possible-hdmi-fuser',
+        title: 'HDMI Fuser (Invalid EDID) / Virtual HID Software Devices',
+        severity: 'warning',
+        artifact: 'Enum\\DISPLAY EDID Blocks & Enum\\SWD Virtual Devices',
+        body: 'Flags monitors reporting invalid EDID lengths or known fuser identifiers, plus virtual HID/mouse drivers (Interception, vJoy, ViGEm, HidHide, KMBox).'
+    },
+    {
+        slug: 'virtual-machine',
+        title: 'Virtual Machine / Custom Hypervisor / ImGUI / CrashDumps / AnyDesk',
+        severity: 'warning',
+        artifact: 'Win32_ComputerSystem, imgui.ini, LocalAppData\\CrashDumps, AnyDesk ad.trace',
+        body: 'Detects VM/hypervisor execution, cheat ImGUI configuration files, crash dumps from unstable injectors, AnyDesk file transfers, WindowsDB/PCA/RunMRU wiping, and UNC network paths.'
     },
     {
         slug: 'system-info',
