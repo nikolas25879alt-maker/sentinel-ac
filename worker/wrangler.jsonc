@@ -1,4 +1,4 @@
-{
+﻿{
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "sentinel-ac-api",
   "main": "src/index.ts",
@@ -19,7 +19,8 @@
     {
       "binding": "DB",
       "database_name": "sentinel-ac-db",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+      "database_id": "6b74b4d0-cfe2-4b12-b1f7-c9fbff15f817"
     }
   ]
 }
+
