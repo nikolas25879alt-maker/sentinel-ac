@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a0c0b">
+    <meta name="color-scheme" content="dark">
+    <title>Staff Dashboard | SentinelAC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="css/core.css">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="nav-brand">
+        <span class="brand-mark"><i class="fas fa-shield-halved"></i></span>
+        <span>sentinel<span class="white">.ac</span></span>
+    </a>
+    <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="scan.html?demo=1">Example Scan</a>
+        <a href="docs.html">Detection Docs</a>
+        <a href="tools.html">Free Tools</a>
+        <a href="changelogs.html">Changelogs</a>
+        <div class="nav-buttons">
+            <a href="dashboard.html" class="btn btn-primary btn-sm"><i class="fas fa-terminal"></i> Staff Dashboard</a>
+        </div>
+    </div>
+</nav>
+
+<main class="lp-main">
+    <div class="xs-head">
+        <div>
+            <div class="xs-title">
+                <h1>Staff Dashboard</h1>
+                <span class="chip chip-accent" id="conn-badge">Disconnected</span>
+            </div>
+            <p class="xs-sub">Generate 6-digit PINs, watch live scan progress, inspect saved reports, and sync custom YARA/string/hash rules — no Discord webhooks.</p>
+        </div>
+        <div class="xs-actions">
+            <button type="button" class="btn btn-sm" id="btn-refresh"><i class="fas fa-rotate"></i> Refresh</button>
+        </div>
+    </div>
+
+    <div class="dash-grid">
+        <!-- Left column: Connection + Generate PIN -->
+        <div>
+            <section class="panel" id="connection">
+                <div class="panel-head">
+                    <h2><i class="fas fa-cloud text-accent"></i> Worker Connection</h2>
+                </div>
+                <div class="panel-body">
+                    <div class="field">
+                        <label for="cfg-api">Cloudflare Worker URL</label>
+                        <input class="input mono" id="cfg-api" placeholder="https://sentinel-ac-api.your-name.workers.dev">
+                    </div>
+                    <div class="field">
+                        <label for="cfg-token">Staff Bearer Token (ADMIN_TOKEN)</label>
+                        <input class="input mono" type="password" id="cfg-token" placeholder="Paste your Wrangler secret">
+                    </div>
+                    <button type="button" class="btn btn-primary" style="width: 100%;" id="btn-save-conn"><i class="fas fa-plug"></i> Connect &amp; Sync</button>
+                    <div id="conn-msg" class="text-muted" style="font-size: 12px; margin-top: 8px;"></div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <h2><i class="fas fa-key text-accent"></i> Generate Scan PIN</h2>
+                </div>
+                <div class="panel-body">
+                    <div class="field">
+                        <label for="pin-game">Target Game</label>
+                        <select class="select" id="pin-game">
+                            <option>FiveM</option>
+                            <option>Minecraft</option>
+                            <option>Counter-Strike 2</option>
+                            <option>Fortnite</option>
+                            <option>Rust</option>
+                            <option>Rainbow Six Siege</option>
+                            <option>Roblox</option>
+                            <option>Call of Duty</option>
+                            <option>DayZ</option>
+                            <option>Free Fire</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="pin-mode">Scan Depth</label>
+                        <select class="select" id="pin-mode">
+                            <option value="deep">Deep Scan (Full Forensics + YARA)</option>
+                            <option value="quick">Quick Scan (~20s Rapid Triage)</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="pin-player">Player Tag / Discord (optional)</label>
+                        <input class="input" id="pin-player" placeholder="e.g. Player#1234">
+                    </div>
+                    <button type="button" class="btn btn-primary" style="width: 100%;" id="btn-gen-pin"><i class="fas fa-plus"></i> Generate 6-Digit PIN</button>
+
+                    <div class="pin-box" id="pin-result" hidden>
+                        <div class="text-muted" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;">Give this PIN to the player</div>
+                        <div class="pin-digits" id="pin-digits">------</div>
+                        <div style="display: flex; gap: 8px; justify-content: center; margin-top: 10px;">
+                            <button type="button" class="btn btn-sm" id="btn-copy-pin"><i class="fas fa-copy"></i> Copy PIN</button>
+                            <a class="btn btn-sm btn-primary" id="btn-open-live" href="#"><i class="fas fa-eye"></i> Watch Live</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Right column: Active PINs, Completed Scans, Custom Rules -->
+        <div>
+            <section class="panel">
+                <div class="panel-head">
+                    <h2><i class="fas fa-signal text-accent"></i> Active &amp; Recent PIN Sessions</h2>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>PIN</th>
+                                <th>Game</th>
+                                <th>Player</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sessions-body">
+                            <tr><td colspan="5" class="text-muted">Connect your Worker to load PIN sessions.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <h2><i class="fas fa-file-shield text-accent"></i> Saved Scan Reports</h2>
+                    <div style="display: flex; gap: 8px;">
+                        <select class="select" id="filter-verdict" style="width: auto; padding: 4px 8px; font-size: 12px;">
+                            <option value="All">All Verdicts</option>
+                            <option value="FLAGGED">Flagged</option>
+                            <option value="REVIEW">Review</option>
+                            <option value="CLEAN">Clean</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Session</th>
+                                <th>Game</th>
+                                <th>Player / PC</th>
+                                <th>Verdict</th>
+                                <th>Counts (D/W/I)</th>
+                                <th>Completed</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scans-body">
+                            <tr><td colspan="6" class="text-muted">Connect your Worker to view saved scans, or <a href="scan.html?demo=1">open Example Scan</a>.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel" id="rules">
+                <div class="panel-head">
+                    <h2><i class="fas fa-code text-accent"></i> Custom Detections (Strings, Amcache Hashes, YARA, MFT)</h2>
+                </div>
+                <div class="panel-body">
+                    <div class="card-grid-2" style="margin-bottom: 12px;">
+                        <div class="field" style="margin: 0;">
+                            <label for="rule-type">Rule Type</label>
+                            <select class="select" id="rule-type">
+                                <option value="string">Custom Memory String (Name:::String)</option>
+                                <option value="amcache_hash">Custom Amcache SHA-1 Hash</option>
+                                <option value="yara">Custom YARA Rule</option>
+                                <option value="mft">Custom $MFT Path/Filename</option>
+                            </select>
+                        </div>
+                        <div class="field" style="margin: 0;">
+                            <label for="rule-target">Target Process / Scope</label>
+                            <select class="select" id="rule-target">
+                                <option value="any">Any / Global</option>
+                                <option value="FiveM.exe">FiveM.exe</option>
+                                <option value="javaw.exe">javaw.exe (Minecraft)</option>
+                                <option value="RobloxPlayerBeta.exe">RobloxPlayerBeta.exe</option>
+                                <option value="Dnscache">Dnscache</option>
+                                <option value="MpsSvc">MpsSvc / BFE</option>
+                                <option value="DusmSvc">DusmSvc</option>
+                                <option value="CryptSvc">CryptSvc</option>
+                                <option value="MsMpEng">MsMpEng</option>
+                                <option value="powershell.exe">powershell.exe</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-grid-2" style="margin-bottom: 12px;">
+                        <div class="field" style="margin: 0;">
+                            <label for="rule-name">Rule Name</label>
+                            <input class="input" id="rule-name" placeholder="e.g. Private Loader v4">
+                        </div>
+                        <div class="field" style="margin: 0;">
+                            <label for="rule-severity">Severity</label>
+                            <select class="select" id="rule-severity">
+                                <option value="detection">Detection (Confirmed)</option>
+                                <option value="warning">Warning (Review)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="rule-pattern">Pattern / Hash / YARA Body</label>
+                        <textarea class="textarea" id="rule-pattern" placeholder="String pattern, 40-char Amcache SHA-1, or YARA rule..."></textarea>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-add-rule"><i class="fas fa-plus"></i> Add Custom Rule</button>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Name</th>
+                                <th>Target</th>
+                                <th>Pattern</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="rules-body">
+                            <tr><td colspan="5" class="text-muted">No custom rules loaded yet.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <div class="footer-bottom">
+        <span>&copy; 2026 SentinelAC Staff Dashboard</span>
+        <span>Zero Discord Webhooks &middot; Direct Cloudflare D1 Persistence</span>
+    </div>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script>
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+document.getElementById('cfg-api').value = window.getApiBase();
+document.getElementById('cfg-token').value = window.getStaffToken();
+
+async function refreshAll() {
+    const badge = document.getElementById('conn-badge');
+    const msg = document.getElementById('conn-msg');
+    if (!window.getApiBase()) {
+        badge.textContent = 'Not Configured';
+        badge.className = 'chip chip-warn';
+        return;
+    }
+    try {
+        const verdict = document.getElementById('filter-verdict').value;
+        const [sessData, scanData, rulesData] = await Promise.all([
+            window.SentinelApi.listSessions(),
+            window.SentinelApi.listScans(verdict !== 'All' ? { verdict } : {}),
+            window.SentinelApi.listRules(),
+        ]);
+
+        badge.textContent = 'Connected (Cloudflare D1)';
+        badge.className = 'chip chip-accent';
+        msg.textContent = 'Synced successfully.';
+
+        // Render Sessions
+        const sBody = document.getElementById('sessions-body');
+        sBody.innerHTML = (sessData.sessions || []).length
+            ? sessData.sessions.map((s) => {
+                const chipClass = s.status === 'completed' ? 'chip-accent' : s.status === 'scanning' ? 'chip-info' : s.status === 'expired' ? 'chip-danger' : 'chip-warn';
+                return `
+                    <tr>
+                        <td class="mono white"><strong>${esc(s.pin)}</strong></td>
+                        <td>${esc(s.game)} <span class="text-muted">(${esc(s.scanMode)})</span></td>
+                        <td>${esc(s.playerTag || '—')}</td>
+                        <td><span class="chip ${chipClass}">${esc(s.status)} ${s.status === 'scanning' ? s.progressPercent + '%' : ''}</span></td>
+                        <td><a class="btn btn-sm" href="scan.html?id=${encodeURIComponent(s.id)}">Open</a></td>
+                    </tr>
+                `;
+            }).join('')
+            : '<tr><td colspan="5" class="text-muted">No sessions yet. Generate your first PIN on the left.</td></tr>';
+
+        // Render Scans
+        const scBody = document.getElementById('scans-body');
+        scBody.innerHTML = (scanData.scans || []).length
+            ? scanData.scans.map((sc) => {
+                const vClass = sc.verdict === 'FLAGGED' ? 'chip-danger' : sc.verdict === 'REVIEW' ? 'chip-warn' : 'chip-accent';
+                return `
+                    <tr>
+                        <td class="mono"><a href="scan.html?id=${encodeURIComponent(sc.sessionId)}">${esc(sc.sessionId)}</a></td>
+                        <td>${esc(sc.game)}</td>
+                        <td>${esc(sc.playerTag || sc.userName || sc.machineName || '—')}</td>
+                        <td><span class="chip ${vClass}">${esc(sc.verdict)}</span></td>
+                        <td class="mono"><span style="color:var(--danger)">${sc.detectionsCount}</span> / <span style="color:var(--warn)">${sc.warningsCount}</span> / <span style="color:var(--info)">${sc.infoCount}</span></td>
+                        <td class="mono" style="font-size:11px;">${esc((sc.completedAt || '').replace('T', ' ').slice(0, 19))}</td>
+                    </tr>
+                `;
+            }).join('')
+            : '<tr><td colspan="6" class="text-muted">No completed scans yet.</td></tr>';
+
+        // Render Rules
+        const rBody = document.getElementById('rules-body');
+        rBody.innerHTML = (rulesData.rules || []).length
+            ? rulesData.rules.map((r) => `
+                <tr>
+                    <td><span class="chip">${esc(r.ruleType)}</span></td>
+                    <td class="white">${esc(r.name)}</td>
+                    <td class="mono">${esc(r.targetProcess)}</td>
+                    <td class="mono" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(r.pattern)}</td>
+                    <td><button class="btn btn-sm btn-danger" onclick="deleteRule('${esc(r.id)}')"><i class="fas fa-trash"></i></button></td>
+                </tr>
+            `).join('')
+            : '<tr><td colspan="5" class="text-muted">No custom rules defined yet.</td></tr>';
+    } catch (err) {
+        badge.textContent = 'Auth / Connection Error';
+        badge.className = 'chip chip-danger';
+        msg.textContent = err.message;
+    }
+}
+
+window.deleteRule = async (id) => {
+    await window.SentinelApi.deleteRule(id);
+    refreshAll();
+};
+
+document.getElementById('btn-save-conn').addEventListener('click', () => {
+    window.setConnectionConfig(
+        document.getElementById('cfg-api').value,
+        document.getElementById('cfg-token').value
+    );
+    refreshAll();
+});
+
+document.getElementById('btn-refresh').addEventListener('click', refreshAll);
+document.getElementById('filter-verdict').addEventListener('change', refreshAll);
+
+document.getElementById('btn-gen-pin').addEventListener('click', async () => {
+    try {
+        const res = await window.SentinelApi.createSession({
+            game: document.getElementById('pin-game').value,
+            scanMode: document.getElementById('pin-mode').value,
+            playerTag: document.getElementById('pin-player').value,
+        });
+        document.getElementById('pin-digits').textContent = res.pin;
+        document.getElementById('btn-open-live').href = `scan.html?id=${encodeURIComponent(res.sessionId)}`;
+        document.getElementById('pin-result').hidden = false;
+        document.getElementById('btn-copy-pin').onclick = () => navigator.clipboard.writeText(res.pin);
+        refreshAll();
+    } catch (err) {
+        alert(`Failed to create PIN: ${err.message}`);
+    }
+});
+
+document.getElementById('btn-add-rule').addEventListener('click', async () => {
+    try {
+        await window.SentinelApi.createRule({
+            ruleType: document.getElementById('rule-type').value,
+            targetProcess: document.getElementById('rule-target').value,
+            name: document.getElementById('rule-name').value,
+            severity: document.getElementById('rule-severity').value,
+            pattern: document.getElementById('rule-pattern').value,
+        });
+        document.getElementById('rule-name').value = '';
+        document.getElementById('rule-pattern').value = '';
+        refreshAll();
+    } catch (err) {
+        alert(`Failed to add rule: ${err.message}`);
+    }
+});
+
+refreshAll();
+</script>
+</body>
+</html>

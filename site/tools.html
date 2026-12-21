@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a0c0b">
+    <meta name="color-scheme" content="dark">
+    <title>Free Forensic Tools | SentinelAC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="css/core.css">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="nav-brand">
+        <span class="brand-mark"><i class="fas fa-shield-halved"></i></span>
+        <span>sentinel<span class="white">.ac</span></span>
+    </a>
+    <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="scan.html?demo=1">Example Scan</a>
+        <a href="docs.html">Detection Docs</a>
+        <a href="tools.html" class="active">Free Tools</a>
+        <a href="changelogs.html">Changelogs</a>
+        <div class="nav-buttons">
+            <a href="dashboard.html" class="btn btn-primary btn-sm"><i class="fas fa-terminal"></i> Staff Dashboard</a>
+        </div>
+    </div>
+</nav>
+
+<main class="lp-main">
+    <div class="lp-crumbs"><a href="index.html">Home</a> <span>/</span> <span>Free Tools</span></div>
+
+    <header class="xs-head">
+        <div>
+            <div class="xs-title">
+                <h1>Free Forensic Tools</h1>
+                <span class="chip chip-accent">DLL Hijack Protected</span>
+                <span class="chip">AVX1 Compatible</span>
+            </div>
+            <p class="xs-sub">Standalone, read-only Windows forensic utilities for manual screenshares — built with DLL hijack mitigation and older CPU AVX1 support.</p>
+        </div>
+    </header>
+
+    <div class="card-grid-3">
+        <div class="card">
+            <div class="card-icon"><i class="fas fa-clock-rotate-left"></i></div>
+            <h3>LastActivityView++.exe</h3>
+            <p>Unified timeline viewer correlating Prefetch, Shimcache, UserAssist, Shellbags, and EventLog execution timestamps with anti-tamper checks.</p>
+            <div style="margin-top: 14px;"><span class="chip">v1.2 &middot; x64</span></div>
+        </div>
+        <div class="card">
+            <div class="card-icon"><i class="fas fa-hard-drive"></i></div>
+            <h3>USN Journal Parser</h3>
+            <p>High-speed NTFS <code>$UsnJrnl:$J</code> parser highlighting deleted executables, renamed extensions, sequence gaps, and cleared journals.</p>
+            <div style="margin-top: 14px;"><span class="chip">v2.1 &middot; x64</span></div>
+        </div>
+        <div class="card">
+            <div class="card-icon"><i class="fas fa-fingerprint"></i></div>
+            <h3>AmcacheParser++</h3>
+            <p>Extracts SHA-1 hashes, compile timestamps, and off-disk binaries from <code>Amcache.hve</code> with built-in BYOVD vulnerable driver flagging.</p>
+            <div style="margin-top: 14px;"><span class="chip">v2.0 &middot; x64</span></div>
+        </div>
+        <div class="card">
+            <div class="card-icon"><i class="fas fa-list-check"></i></div>
+            <h3>Autoruns++</h3>
+            <p>Audits Run/RunOnceEx, Winlogon, IFEO, COM/SIP hijacks, Scheduled Tasks, and signed/unsigned drivers with vulnerable driver checks.</p>
+            <div style="margin-top: 14px;"><span class="chip">v1.8 &middot; x64</span></div>
+        </div>
+        <div class="card">
+            <div class="card-icon"><i class="fas fa-magnifying-glass"></i></div>
+            <h3>StringExplorer++</h3>
+            <p>Read-only process memory string inspector for <code>javaw.exe</code>, <code>FiveM.exe</code>, <code>Dnscache</code>, <code>DPS</code>, and <code>explorer.exe</code> with custom rule export.</p>
+            <div style="margin-top: 14px;"><span class="chip">v1.5 &middot; x64</span></div>
+        </div>
+        <div class="card">
+            <div class="card-icon"><i class="fas fa-trash-can-arrow-up"></i></div>
+            <h3>Deleted BAM &amp; Windows.db</h3>
+            <p>Recovers deleted Background Activity Moderator registry entries and parses Windows Search SQLite <code>Windows.db</code> artifacts.</p>
+            <div style="margin-top: 14px;"><span class="chip">v1.6 &middot; x64</span></div>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <div class="footer-bottom">
+        <span>&copy; 2026 SentinelAC Free Forensic Suite</span>
+        <a href="dashboard.html">Open Staff Dashboard</a>
+    </div>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+</body>
+</html>

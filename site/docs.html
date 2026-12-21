@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a0c0b">
+    <meta name="color-scheme" content="dark">
+    <title>Detection Docs | SentinelAC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="css/core.css">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="nav-brand">
+        <span class="brand-mark"><i class="fas fa-shield-halved"></i></span>
+        <span>sentinel<span class="white">.ac</span></span>
+    </a>
+    <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="scan.html?demo=1">Example Scan</a>
+        <a href="docs.html" class="active">Detection Docs</a>
+        <a href="tools.html">Free Tools</a>
+        <a href="changelogs.html">Changelogs</a>
+        <div class="nav-buttons">
+            <a href="dashboard.html" class="btn btn-primary btn-sm"><i class="fas fa-terminal"></i> Staff Dashboard</a>
+        </div>
+    </div>
+</nav>
+
+<main class="lp-main">
+    <div class="lp-crumbs"><a href="index.html">Home</a> <span>/</span> <span>Detection Docs</span></div>
+
+    <header class="xs-head">
+        <div>
+            <div class="xs-title">
+                <h1>Detection Documentation</h1>
+                <span class="chip chip-accent">v3.7.1 Coverage</span>
+            </div>
+            <p class="xs-sub">Every forensic flag explained — what artifact triggered it, how to read timestamps against logon time, and what constitutes confirmed evidence vs. human review.</p>
+        </div>
+        <div class="xs-actions">
+            <input type="search" class="input" id="doc-search" placeholder="Search detections (DMA, USN, SRUM, DLL...)" style="width: 280px;">
+        </div>
+    </header>
+
+    <div id="docs-list"></div>
+</main>
+
+<footer>
+    <div class="footer-bottom">
+        <span>&copy; 2026 SentinelAC Detection Reference</span>
+        <a href="scan.html?demo=1">View Example Scan</a>
+    </div>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script>
+const DOCS = [
+    {
+        slug: 'dma-found',
+        title: 'DMA Card / Spoofed PCIe Firmware Found',
+        severity: 'detection',
+        artifact: 'PCIe Configuration Space, IOMMU / Kernel DMA Protection, Device Manager',
+        body: 'Direct Memory Access (DMA) cards sit in a PCIe/M.2 slot and read game memory externally. SentinelAC inspects PCIe BAR/CFG descriptors, firmware spoofing anomalies, and USB-C DMA bridges. Cross-check with Kernel DMA Protection and PCIe device removal logs.'
+    },
+    {
+        slug: 'kmbox-usb',
+        title: 'KMBox / Arduino / Mouse Emulation USB Found',
+        severity: 'warning',
+        artifact: 'USB HID Descriptors, SetupAPI, Serial VID/PID Tables',
+        body: 'Flags hardware aim-assist bridges (KMBox Net, KMBox B+, Arduino Leonardo/Pro Micro HID spoofs) and onboard mouse macro memory. Verify the VID/PID via the Device Hunt link and check whether the user has a legitimate development board plugged in.'
+    },
+    {
+        slug: 'mapped-driver',
+        title: 'Manually Mapped Driver / Kernel Mapper Found',
+        severity: 'detection',
+        artifact: 'PiDDBCacheTable, MmUnloadedDrivers, BigPool, Kernel Symbol Cache',
+        body: 'Indicates an unsigned kernel driver was loaded into kernel memory without normal SCM registration (typically via a vulnerable BYOVD driver such as kdmapper/iqvw64e.sys). Confirmed cheat or spoofer evidence.'
+    },
+    {
+        slug: 'kernel-mapper',
+        title: 'Kernel Mapper Symbol Cache Found',
+        severity: 'detection',
+        artifact: 'Temp Symbol Directories, ntkrnlmp.pdb / ntoskrnl.pdb Cache',
+        body: 'Kernel mappers and kernel cheats often download PDB symbols for ntoskrnl/ntkrnlmp into temporary folders to resolve unexported kernel offsets dynamically.'
+    },
+    {
+        slug: 'vulnerable-driver',
+        title: 'Vulnerable Driver Found (BYOVD)',
+        severity: 'warning',
+        artifact: 'Amcache.hve, EventLog 7045, Driver Store, Microsoft Vulnerable Driver Blocklist',
+        body: 'A signed driver with known arbitrary kernel read/write vulnerabilities (e.g. iqvw64e.sys, RTCore64.sys, dbutil_2_3.sys) was executed or present on disk. Common prerequisite for manual driver mapping.'
+    },
+    {
+        slug: 'dll-hijack',
+        title: 'DLL Hijacking, Sideloading & DLL Proxying',
+        severity: 'detection',
+        artifact: 'Loaded Modules, Export Forwarding Tables, Authenticode Signatures',
+        body: 'Detects unsigned or mismatched DLLs planted inside game or Windows directories to hijack legitimate imports (e.g. version.dll, d3d11.dll, dxgi.dll) or proxy calls to inject cheat payloads.'
+    },
+    {
+        slug: 'fivem-injector',
+        title: 'Game Injector / Loader / Payload Found',
+        severity: 'detection',
+        artifact: 'Prefetch, Amcache, USN Journal, Memory Strings, YARA',
+        body: 'Confirmed signature match against known FiveM, Minecraft, CS2, Fortnite, Rust, R6, or Roblox cheat loaders, .jar clients, .rpf mods, or .bin payloads — even after deletion from disk.'
+    },
+    {
+        slug: 'dps-erased',
+        title: 'DPS Execution Record Erased / Zeroed',
+        severity: 'detection',
+        artifact: 'Diagnostic Policy Service (DPS) Memory & SRUDB',
+        body: 'DPS records executed PE filenames and compilation timestamps in memory. Zeroed filename characters or patched records indicate active memory cleaning designed to hide a cheat execution.'
+    },
+    {
+        slug: 'srum-tamper',
+        title: 'SRUM Database Cleaned / Header Patched',
+        severity: 'detection',
+        artifact: 'C:\\Windows\\System32\\sru\\SRUDB.dat & ESE Transaction Logs',
+        body: 'System Resource Usage Monitor tracks application execution and network bytes. Missing transaction logs, patched headers, or removed app records indicate deliberate anti-forensic cleaning.'
+    },
+    {
+        slug: 'usn-journal-cleared',
+        title: 'USN Journal Modified, Cleared or Switched Off',
+        severity: 'detection',
+        artifact: 'NTFS $Extend\\$UsnJrnl:$J & $MFT',
+        body: 'The NTFS Update Sequence Number Journal logs file creations, renames, and deletions. Clearing the journal (fsutil usn deletejournal), disabling it, or introducing sequence gaps since logon is a high-confidence anti-forensic indicator.'
+    },
+    {
+        slug: 'bam-cleaned',
+        title: 'BAM / DAM Registry Keys Cleaned',
+        severity: 'warning',
+        artifact: 'HKLM\\SYSTEM\\CurrentControlSet\\Services\\bam\\State\\UserSettings',
+        body: 'Background Activity Moderator records full paths and timestamps of executed binaries. Deleted or truncated BAM keys since logon suggest a cleaner ran.'
+    },
+    {
+        slug: 'spoofed-install-date',
+        title: 'Spoofed Windows Install Date / Time Stomping',
+        severity: 'warning',
+        artifact: 'HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\InstallDate vs $MFT',
+        body: 'HWID spoofers and cleaners modify system install dates or file timestamps (time stomping) to evade correlation. SentinelAC compares registry dates against NTFS $MFT and EventLog records.'
+    },
+    {
+        slug: 'script-execution',
+        title: 'Suspicious .bat / .cmd / .ps1 / .ahk / .py / .vbs Script',
+        severity: 'warning',
+        artifact: 'PowerShell ConsoleHost_history, EventLog 4104, Prefetch, USN Journal',
+        body: 'Flags obfuscated PowerShell commands (auto-decoded), PowerShell profile hijacks, batch cleaners, AutoHotkey recoil scripts, or Python/JS/Ruby injectors.'
+    },
+    {
+        slug: 'core-isolation',
+        title: 'Core Isolation (HVCI) / Secure Boot / UEFI Checks',
+        severity: 'warning',
+        artifact: 'SystemCodeIntegrityInformation, UEFI Firmware Variables, TPM',
+        body: 'Disabled HVCI, Secure Boot, or enabled Test Signing / Kernel Debugging lowers kernel protection and is frequently required by unsigned cheat drivers and EFI bootkits.'
+    },
+    {
+        slug: 'device-removed',
+        title: 'USB / Storage Device Removed Before or After Logon',
+        severity: 'info',
+        artifact: 'USBSTOR, SetupAPI, MountPoints2, Letterless Volumes',
+        body: 'Shows external drives or HID devices disconnected around the scan window — commonly used when players run cheats directly off a USB stick and unplug it before screenshare.'
+    },
+    {
+        slug: 'browser-checks',
+        title: 'Browser History, Downloads & Cleared History',
+        severity: 'info',
+        artifact: 'Chrome, Edge, Brave, Opera, Firefox, Vivaldi SQLite Databases',
+        body: 'Checks download history and known cheat domains (with user consent) and notes if browser SQLite history was wiped immediately prior to the screenshare.'
+    },
+    {
+        slug: 'alt-accounts',
+        title: 'Alt Accounts (Steam, Discord, R6, Epic Games)',
+        severity: 'info',
+        artifact: 'Steam loginusers.vdf, Discord Local Storage, Ubisoft/Epic Configs',
+        body: 'Lists local platform accounts discovered on the machine to help staff catch ban evasion. R6 entries link directly to Stats.cc.'
+    },
+    {
+        slug: 'system-info',
+        title: 'System Information & Baseline Timestamps',
+        severity: 'info',
+        artifact: 'OS Version, Boot Time, Logon Time, Process Start Times, Serials',
+        body: 'Provides the timeline baseline for evaluating every other finding. Always compare finding timestamps against PC Start Time and User Logon Time.'
+    }
+];
+
+function renderDocs(filter = '') {
+    const q = filter.trim().toLowerCase();
+    const list = DOCS.filter((d) => !q || (d.title + d.artifact + d.body + d.slug).toLowerCase().includes(q));
+    document.getElementById('docs-list').innerHTML = list.map((d) => {
+        const badgeClass = d.severity === 'detection' ? 'xs-status-detection' : d.severity === 'warning' ? 'xs-status-warning' : 'xs-status-info';
+        const label = d.severity === 'detection' ? 'Detection' : d.severity === 'warning' ? 'Warning' : 'Info';
+        return `
+            <article class="doc-entry" id="${d.slug}">
+                <div class="doc-entry-head">
+                    <h3>${d.title}</h3>
+                    <span class="xs-status ${badgeClass}">${label}</span>
+                </div>
+                <p class="text-secondary">${d.body}</p>
+                <div class="doc-meta"><i class="fas fa-microscope"></i> Artifacts: ${d.artifact} &middot; Anchor: #${d.slug}</div>
+            </article>
+        `;
+    }).join('');
+}
+
+document.getElementById('doc-search').addEventListener('input', (e) => renderDocs(e.target.value));
+renderDocs();
+</script>
+</body>
+</html>

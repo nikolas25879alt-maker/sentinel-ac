@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a0c0b">
+    <meta name="color-scheme" content="dark">
+    <title>Scan Results | SentinelAC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="css/core.css">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="nav-brand">
+        <span class="brand-mark"><i class="fas fa-shield-halved"></i></span>
+        <span>sentinel<span class="white">.ac</span></span>
+    </a>
+    <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="scan.html?demo=1" class="active">Scan Results</a>
+        <a href="docs.html">Detection Docs</a>
+        <a href="tools.html">Free Tools</a>
+        <a href="changelogs.html">Changelogs</a>
+        <div class="nav-buttons">
+            <a href="dashboard.html" class="btn btn-primary btn-sm"><i class="fas fa-terminal"></i> Staff Dashboard</a>
+        </div>
+    </div>
+</nav>
+
+<main class="lp-main">
+    <div class="lp-crumbs">
+        <a href="index.html">Home</a> <span>/</span>
+        <a href="dashboard.html">Dashboard</a> <span>/</span>
+        <span id="crumb-id">Scan Results</span>
+    </div>
+
+    <div class="xs-banner" id="scan-banner" hidden>
+        <i class="fas fa-circle-info" id="banner-icon"></i>
+        <div id="banner-text" style="flex: 1;"></div>
+    </div>
+
+    <header class="xs-head">
+        <div>
+            <div class="xs-title">
+                <h1>Scan Results</h1>
+                <span class="chip" id="chip-game"><i class="fas fa-gamepad"></i> FiveM</span>
+                <span class="chip" id="chip-mode">Deep Scan</span>
+                <span class="chip chip-info" id="chip-status">Completed</span>
+            </div>
+            <p class="xs-sub" id="scan-subtitle">Forensic analysis of everything the scanner recorded on this machine.</p>
+        </div>
+        <div class="xs-actions">
+            <button type="button" class="btn btn-sm" id="btn-copy-link"><i class="fas fa-link"></i> Copy Link</button>
+            <a href="docs.html" class="btn btn-sm"><i class="fas fa-circle-question"></i> What does a flag mean?</a>
+        </div>
+    </header>
+
+    <section class="xs-verdict" id="summary">
+        <div class="xs-verdict-grid">
+            <div class="xs-tile xs-tile-detection">
+                <span class="xs-tile-label"><span class="xs-dot"></span> Detections</span>
+                <span class="xs-tile-value" id="val-detections">0</span>
+                <span class="xs-tile-hint">Confirmed cheat evidence</span>
+            </div>
+            <div class="xs-tile xs-tile-warning">
+                <span class="xs-tile-label"><span class="xs-dot"></span> Warnings</span>
+                <span class="xs-tile-value" id="val-warnings">0</span>
+                <span class="xs-tile-hint">Needs a human decision</span>
+            </div>
+            <div class="xs-tile xs-tile-info">
+                <span class="xs-tile-label"><span class="xs-dot"></span> Information</span>
+                <span class="xs-tile-value" id="val-info">0</span>
+                <span class="xs-tile-hint">Context, not evidence</span>
+            </div>
+            <div class="xs-tile xs-tile-total">
+                <span class="xs-tile-label"><span class="xs-dot"></span> Total entries</span>
+                <span class="xs-tile-value" id="val-total">0</span>
+                <span class="xs-tile-hint">Across 7 categories</span>
+            </div>
+        </div>
+        <div class="xs-bar" aria-hidden="true">
+            <span class="xs-seg-detection" id="bar-det" style="width: 0%"></span>
+            <span class="xs-seg-warning" id="bar-warn" style="width: 0%"></span>
+            <span class="xs-seg-info" id="bar-info" style="width: 0%"></span>
+        </div>
+        <div class="xs-facts" id="facts-strip"></div>
+    </section>
+
+    <div class="xs-jump" id="jump-bar" role="navigation" aria-label="Jump to a section"></div>
+
+    <div class="xs-filters" role="group" aria-label="Show only one severity">
+        <button type="button" class="xs-filter xs-filter-detection" data-severity="detection" aria-pressed="false"><span class="xs-dot"></span> Detections</button>
+        <button type="button" class="xs-filter xs-filter-warning" data-severity="warning" aria-pressed="false"><span class="xs-dot"></span> Warnings</button>
+        <button type="button" class="xs-filter xs-filter-info" data-severity="info" aria-pressed="false"><span class="xs-dot"></span> Info</button>
+        <input type="search" class="input xs-search-inline" id="finding-search" placeholder="Filter findings by keyword or path...">
+    </div>
+
+    <div id="sections-root"></div>
+
+    <section class="panel" id="notes-panel" style="margin-top: 24px;">
+        <div class="panel-head">
+            <h3><i class="fas fa-note-sticky text-accent"></i> Staff Notes</h3>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-save-notes"><i class="fas fa-save"></i> Save Notes</button>
+        </div>
+        <div class="panel-body">
+            <textarea class="textarea" id="staff-notes" placeholder="Add investigation notes, ban reason, or follow-up details for this scan..."></textarea>
+            <div id="notes-status" class="text-muted" style="font-size: 12px; margin-top: 8px;"></div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <div class="footer-bottom">
+        <span>&copy; 2026 SentinelAC &middot; Forensic Scan Report</span>
+        <a href="dashboard.html">Back to Staff Dashboard</a>
+    </div>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/demo-data.js"></script>
+<script>
+const SECTIONS = [
+    { key: 'cheats', title: 'Cheats Found', icon: 'fas fa-crosshairs', note: 'Known cheat software, loaders, drivers and injectors traced on this machine', primary: true },
+    { key: 'indications', title: 'Key Indications', icon: 'fas fa-flag', note: 'Bypasses, tampering, DMA hardware and anti-forensic activity' },
+    { key: 'suspicious', title: 'Suspicious Files', icon: 'fas fa-file-shield', note: 'Unsigned, packed, vulnerable BYOVD or oddly named files worth a second look' },
+    { key: 'defender', title: 'Defender History', icon: 'fas fa-shield-halved', note: 'Files Windows Defender quarantined or flagged as malicious' },
+    { key: 'devices', title: 'Devices Removed', icon: 'fab fa-usb', note: 'Storage and input devices disconnected before or after logon' },
+    { key: 'system', title: 'System Information', icon: 'fas fa-desktop', note: 'Machine facts and service timings the findings above are read against' },
+    { key: 'accounts', title: 'Alt Accounts', icon: 'fas fa-user-group', note: 'Game and platform accounts signed in on this machine' },
+];
+
+let activeSeverity = '';
+let activeQuery = '';
+let pollTimer = null;
+
+function esc(str) {
+    return String(str ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function renderReport(data) {
+    const { session, scan, findings = [], isDemo } = data;
+    const banner = document.getElementById('scan-banner');
+    const bannerIcon = document.getElementById('banner-icon');
+    const bannerText = document.getElementById('banner-text');
+
+    document.getElementById('crumb-id').textContent = isDemo ? 'Example Scan' : `Session ${session.id}`;
+    document.getElementById('chip-game').innerHTML = `<i class="fas fa-gamepad"></i> ${esc(session.game || 'FiveM')}`;
+    document.getElementById('chip-mode').textContent = (session.scanMode === 'quick' ? 'Quick Scan' : 'Deep Scan');
+
+    const statusChip = document.getElementById('chip-status');
+    if (isDemo) {
+        statusChip.textContent = 'Example';
+        statusChip.className = 'chip chip-info';
+        banner.hidden = false;
+        banner.className = 'xs-banner';
+        bannerIcon.className = 'fas fa-circle-info';
+        bannerText.innerHTML = '<strong>This is an example scan, not a live PC.</strong> Connect your Cloudflare Worker in the <a href="dashboard.html">Staff Dashboard</a> to generate real 6-digit PINs and stream live scan reports.';
+    } else if (session.status !== 'completed') {
+        statusChip.textContent = `${session.status.toUpperCase()} (${session.progressPercent || 0}%)`;
+        statusChip.className = 'chip chip-accent';
+        banner.hidden = false;
+        banner.className = 'xs-banner xs-banner-live';
+        bannerIcon.className = 'fas fa-spinner fa-spin';
+        bannerText.innerHTML = `
+            <strong>Live Incremental Scan in Progress (${session.progressPercent || 0}%)</strong> — ${esc(session.progressStatus || 'Scanning...')}
+            <div class="progress-track"><div class="progress-fill" style="width:${session.progressPercent || 0}%"></div></div>
+        `;
+    } else {
+        const verdict = scan?.verdict || 'CLEAN';
+        statusChip.textContent = verdict;
+        statusChip.className = verdict === 'FLAGGED' ? 'chip chip-danger' : verdict === 'REVIEW' ? 'chip chip-warn' : 'chip chip-accent';
+        banner.hidden = true;
+    }
+
+    const detCount = findings.filter((f) => f.severity === 'detection').length;
+    const warnCount = findings.filter((f) => f.severity === 'warning').length;
+    const infoCount = findings.filter((f) => f.severity === 'info').length;
+    const totalCount = findings.length;
+
+    document.getElementById('val-detections').textContent = detCount;
+    document.getElementById('val-warnings').textContent = warnCount;
+    document.getElementById('val-info').textContent = infoCount;
+    document.getElementById('val-total').textContent = totalCount;
+
+    const pct = (n) => (totalCount ? Math.round((n / totalCount) * 100) : 0);
+    document.getElementById('bar-det').style.width = `${pct(detCount)}%`;
+    document.getElementById('bar-warn').style.width = `${pct(warnCount)}%`;
+    document.getElementById('bar-info').style.width = `${pct(infoCount)}%`;
+
+    const facts = [
+        ['Scan', scan?.completed_at || session.completedAt || 'In progress'],
+        ['Player', session.playerTag || scan?.user_name || '—'],
+        ['User logon', scan?.user_logon_time || '—'],
+        ['PC start', scan?.pc_start_time || '—'],
+        ['Windows installed', scan?.windows_installed || '—'],
+        ['Serial', scan?.serial_number || '—'],
+        ['Proxy / VPN', scan?.proxy_vpn || 'Not found'],
+    ];
+    document.getElementById('facts-strip').innerHTML = facts
+        .map(([k, v]) => `<div class="xs-fact"><span class="xs-fact-label">${esc(k)}</span><span class="xs-fact-value">${esc(v)}</span></div>`)
+        .join('');
+
+    // Group findings
+    const bySection = Object.fromEntries(SECTIONS.map((s) => [s.key, []]));
+    for (const f of findings) {
+        const k = bySection[f.section] ? f.section : 'indications';
+        bySection[k].push(f);
+    }
+
+    document.getElementById('jump-bar').innerHTML = SECTIONS.map((s) => `
+        <a href="#sec-${s.key}" class="xs-jump-link">
+            <i class="${s.icon}"></i> ${esc(s.title)} <span class="xs-count">${bySection[s.key].length}</span>
+        </a>
+    `).join('');
+
+    const root = document.getElementById('sections-root');
+    root.innerHTML = SECTIONS.map((s) => {
+        const items = bySection[s.key];
+        const rows = items.length
+            ? items.map((f) => {
+                const extras = [];
+                if (f.sha256) {
+                    extras.push(`<a class="xs-extra-link" href="https://www.virustotal.com/gui/file/${encodeURIComponent(f.sha256)}" target="_blank" rel="noopener"><i class="fas fa-shield-virus"></i> VirusTotal</a>`);
+                }
+                if (f.deviceId) {
+                    extras.push(`<a class="xs-extra-link" href="https://devicehunt.com/search/type/usb/vendor/${encodeURIComponent(f.deviceId)}" target="_blank" rel="noopener"><i class="fas fa-microchip"></i> Device Hunt</a>`);
+                }
+                if (s.key === 'accounts' && /r6|ubisoft/i.test(f.title)) {
+                    const user = (f.detail || '').split(/\s+/)[0];
+                    extras.push(`<a class="xs-extra-link" href="https://stats.cc/siege/${encodeURIComponent(user)}" target="_blank" rel="noopener"><i class="fas fa-chart-line"></i> Stats.cc</a>`);
+                }
+                const sevLabel = f.severity === 'detection' ? 'Detection' : f.severity === 'warning' ? 'Warning' : 'Info';
+                return `
+                    <li class="xs-item xs-item-${esc(f.severity)}" data-severity="${esc(f.severity)}" data-search="${esc((f.title + ' ' + f.detail).toLowerCase())}">
+                        <div class="xs-item-main">
+                            <div class="xs-item-name">${esc(f.title)}</div>
+                            <div class="xs-item-detail">${esc(f.detail)}</div>
+                            ${extras.length ? `<div class="xs-item-extras">${extras.join('')}</div>` : ''}
+                        </div>
+                        <div class="xs-item-time"><i class="fas fa-clock"></i> <span>${esc(f.eventTime || '')}</span></div>
+                        <a class="xs-doc" href="docs.html#${esc(f.docSlug || 'general')}" title="Read Detection Docs"><i class="fas fa-circle-question"></i><span>What it means</span></a>
+                        <span class="xs-status xs-status-${esc(f.severity)}">${sevLabel}</span>
+                    </li>
+                `;
+            }).join('')
+            : `<li class="xs-empty"><i class="fas fa-circle-check"></i> Nothing found in this category</li>`;
+
+        return `
+            <section class="xs-section ${s.primary ? 'xs-section-primary' : ''}" id="sec-${s.key}">
+                <button type="button" class="xs-section-head" aria-expanded="true">
+                    <i class="${s.icon} xs-section-icon"></i>
+                    <h2>${esc(s.title)}</h2>
+                    <span class="xs-count">${items.length}</span>
+                    <span class="xs-section-note">${esc(s.note)}</span>
+                    <i class="fas fa-chevron-down xs-chevron"></i>
+                </button>
+                <ul class="xs-list">${rows}</ul>
+            </section>
+        `;
+    }).join('');
+
+    // Wire collapsible headers
+    root.querySelectorAll('.xs-section-head').forEach((head) => {
+        head.addEventListener('click', () => {
+            const sec = head.closest('.xs-section');
+            sec.classList.toggle('xs-collapsed');
+            head.setAttribute('aria-expanded', sec.classList.contains('xs-collapsed') ? 'false' : 'true');
+        });
+    });
+
+    if (scan && typeof scan.notes === 'string') {
+        const notesEl = document.getElementById('staff-notes');
+        if (!notesEl.dataset.dirty) notesEl.value = scan.notes;
+    }
+
+    applyFilters();
+}
+
+function applyFilters() {
+    document.querySelectorAll('.xs-item').forEach((item) => {
+        const sevMatch = !activeSeverity || item.dataset.severity === activeSeverity;
+        const textMatch = !activeQuery || (item.dataset.search || '').includes(activeQuery);
+        item.hidden = !(sevMatch && textMatch);
+    });
+}
+
+document.querySelectorAll('.xs-filter').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        const turningOn = btn.getAttribute('aria-pressed') !== 'true';
+        document.querySelectorAll('.xs-filter').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', turningOn ? 'true' : 'false');
+        activeSeverity = turningOn ? btn.dataset.severity : '';
+        applyFilters();
+    });
+});
+
+document.getElementById('finding-search').addEventListener('input', (e) => {
+    activeQuery = e.target.value.trim().toLowerCase();
+    applyFilters();
+});
+
+document.getElementById('btn-copy-link').addEventListener('click', async () => {
+    await navigator.clipboard.writeText(window.location.href);
+    const btn = document.getElementById('btn-copy-link');
+    btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+    setTimeout(() => (btn.innerHTML = '<i class="fas fa-link"></i> Copy Link'), 1800);
+});
+
+const notesInput = document.getElementById('staff-notes');
+notesInput.addEventListener('input', () => (notesInput.dataset.dirty = '1'));
+
+async function loadScan() {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+    const isDemo = params.get('demo') === '1' || !id;
+
+    if (isDemo) {
+        renderReport(window.SENTINEL_DEMO_SCAN);
+        document.getElementById('btn-save-notes').onclick = () => {
+            document.getElementById('notes-status').textContent = 'Demo mode — connect a Cloudflare Worker to persist notes.';
+        };
+        return;
+    }
+
+    try {
+        const data = await window.SentinelApi.getScan(id);
+        renderReport(data);
+
+        document.getElementById('btn-save-notes').onclick = async () => {
+            const statusEl = document.getElementById('notes-status');
+            try {
+                await window.SentinelApi.updateScanNotes(id, notesInput.value);
+                delete notesInput.dataset.dirty;
+                statusEl.textContent = 'Saved to Cloudflare D1.';
+            } catch (err) {
+                statusEl.textContent = `Save failed: ${err.message} (check Staff Token in Dashboard).`;
+            }
+        };
+
+        if (data.session.status !== 'completed' && data.session.status !== 'expired') {
+            pollTimer = setTimeout(loadScan, 2500);
+        }
+    } catch (err) {
+        const banner = document.getElementById('scan-banner');
+        banner.hidden = false;
+        document.getElementById('banner-text').innerHTML = `<strong>Unable to load scan ${esc(id)}:</strong> ${esc(err.message)}. Check your Worker URL in <a href="dashboard.html">Dashboard</a>.`;
+    }
+}
+
+loadScan();
+</script>
+</body>
+</html>

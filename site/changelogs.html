@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a0c0b">
+    <meta name="color-scheme" content="dark">
+    <title>Changelogs | SentinelAC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="css/core.css">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="nav-brand">
+        <span class="brand-mark"><i class="fas fa-shield-halved"></i></span>
+        <span>sentinel<span class="white">.ac</span></span>
+    </a>
+    <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="scan.html?demo=1">Example Scan</a>
+        <a href="docs.html">Detection Docs</a>
+        <a href="tools.html">Free Tools</a>
+        <a href="changelogs.html" class="active">Changelogs</a>
+        <div class="nav-buttons">
+            <a href="dashboard.html" class="btn btn-primary btn-sm"><i class="fas fa-terminal"></i> Staff Dashboard</a>
+        </div>
+    </div>
+</nav>
+
+<main class="lp-main">
+    <div class="lp-crumbs"><a href="index.html">Home</a> <span>/</span> <span>Changelogs</span></div>
+
+    <header class="xs-head">
+        <div>
+            <div class="xs-title">
+                <h1>Changelogs</h1>
+                <span class="chip chip-accent">Current Version: 3.7.1</span>
+            </div>
+            <p class="xs-sub">Stay updated with the latest forensic detections, backend upgrades, and scanner improvements.</p>
+        </div>
+        <div class="xs-actions">
+            <input type="search" class="input" id="cl-search" placeholder="Search releases (DMA, SRUM, FiveM, YARA...)" style="width: 280px;">
+        </div>
+    </header>
+
+    <div id="cl-root"></div>
+</main>
+
+<footer>
+    <div class="footer-bottom">
+        <span>&copy; 2026 SentinelAC Release Notes</span>
+        <a href="dashboard.html">Staff Dashboard</a>
+    </div>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script>
+const RELEASES = [
+    {
+        version: '3.7.1',
+        date: 'December 20, 2026',
+        latest: true,
+        features: [
+            'Cloudflare Workers + D1 PIN Backend (zero Discord webhooks)',
+            'Added 31 More Checks To Fortnite Version',
+            'Added New Microsoft Store App Bypass Detections',
+            'Added New UEFI/EFI Bypass Detection',
+            'Added New Cheat Loader And Payload Detections',
+        ],
+        improvements: [
+            'Improved USNJournal & Hard Link Detections',
+            'Improved Amcache, DPS, and Dnscache Detections',
+            'Improved Browser Based Checks across Chromium & Firefox',
+            'Improved Live Incremental Scan Streaming',
+        ],
+    },
+    {
+        version: '3.7.0',
+        date: 'December 18, 2026',
+        features: [
+            'Added New DLL Hijack & DLL Proxy Detections',
+            'Added New Roblox Fast Flag Detections',
+            'Added New UEFI/EFI Bypass Detections',
+            'Added DLL Hijack Protection & AVX1 Support To All Free Tools',
+        ],
+        improvements: [
+            'Improved Mapped Driver & .bin Payload Detections',
+            'Improved Detections For Cheats/Bypasses For Every Game Version',
+            'Improved TPM Integrity Checks & Website Based Detections',
+        ],
+    },
+    {
+        version: '3.6.9',
+        date: 'December 17, 2026',
+        features: [
+            'Added New Free Tool — LastActivityView++.exe',
+            'Added New Bypass Checks For Package Based PowerShell Scripts',
+            'Added New Discord Alt Checks',
+        ],
+        improvements: [
+            'Improved Hard Link, Amcache, Dnscache & USN Journal Detections',
+        ],
+    },
+    {
+        version: '3.6.7',
+        date: 'December 9, 2026',
+        features: [
+            'Added Internal Counter-Strike 2 Cheat & Bypass Detections',
+            'Added New PCIe & USB DMA Detections',
+        ],
+        improvements: [
+            'Improved Self Scan Checks & DLL Hijack Detections',
+            'Improved USN Journal Bypass, DPS & Amcache Detections',
+        ],
+    },
+    {
+        version: '3.6.6',
+        date: 'December 4, 2026',
+        features: [
+            'Added COM Hijack & Manually Mapped Driver Detections',
+            'Added USN Journal Switched Off & Event Log Kill Detections',
+            'Added Crash Dump Anti-Forensics Detections',
+        ],
+        improvements: [
+            'Improved Roblox Executor & SysMain Restarted Detections',
+            'Improved USN Journal Gap & Cleared In Boot Checks',
+            'Improved Injected Thread, Task Scheduler & DLL Proxying Checks',
+        ],
+    },
+    {
+        version: '3.6.4',
+        date: 'December 1, 2026',
+        features: [
+            'Added Quick And Deep Scan Options',
+            'Added Live Incremental Scan Results',
+            'Added DLL Proxy Detections For Every Game And App',
+            'Added Manually Mapped Cheat Detections For Minecraft',
+        ],
+        improvements: [
+            'Improved Driver, Amcache, Dnscache, USN Journal & Browser Checks',
+        ],
+    },
+    {
+        version: '3.6.0',
+        date: 'November 16, 2026',
+        features: [
+            'Added SRUM Cleaner, Header Patched & Missing Transaction Log Detections',
+            'Added ETW Patched Process, Process Hider & Thread Hider Detections',
+            'Added Parent Process Spoofing & Direct Syscall Gate Detections',
+            'Added Streamproof Overlay, Fake Microsoft Signed File & Amcache Missing Checks',
+            'Added Copy Link Button & Game Badge To Scan Sessions',
+        ],
+        improvements: [
+            'Improved PE Injection, DPS Compilation & Deleted BAM Detections',
+            'Fixed False Flag In Injected Module Checks',
+        ],
+    },
+    {
+        version: '3.5.5',
+        date: 'November 4, 2026',
+        features: [
+            'Added Java Agent Injection, Process Ghosting, Hollowing & Herpaderping Detections',
+            'Added Hypervisor, Kernel Injector, Vulnerable BYOVD Driver & UAC/IFEO/SIP Hijack Checks',
+            'Added Winlogon, RunOnceEx & SilentProcessExit Persistence Detections',
+            'Added Hidden Drive & Network Drive Scanning To YARA Scanner',
+        ],
+        improvements: [
+            'Improved YARA Scanner Speed And Coverage',
+            'Improved PowerShell History, ADS, Prefetch & Amcache Detections',
+        ],
+    },
+];
+
+function renderChangelogs(query = '') {
+    const q = query.trim().toLowerCase();
+    const filtered = RELEASES.filter((r) => !q || (r.version + r.date + r.features.join(' ') + r.improvements.join(' ')).toLowerCase().includes(q));
+    document.getElementById('cl-root').innerHTML = filtered.map((r) => `
+        <article class="cl-card">
+            <div class="cl-head">
+                <h2 style="font-size: 16px;">Version ${r.version}</h2>
+                <span class="text-muted" style="font-size: 12px;">${r.date}</span>
+                <span class="chip ${r.latest ? 'chip-accent' : ''}" style="margin-left: auto;">${r.latest ? 'Latest' : 'Legacy'}</span>
+            </div>
+            <div class="cl-body">
+                <div class="cl-col">
+                    <h4>New Features</h4>
+                    <ul class="cl-list">${r.features.map((f) => `<li>${f}</li>`).join('')}</ul>
+                </div>
+                <div class="cl-col">
+                    <h4>Improvements</h4>
+                    <ul class="cl-list cl-imp">${r.improvements.map((i) => `<li>${i}</li>`).join('')}</ul>
+                </div>
+            </div>
+        </article>
+    `).join('');
+}
+
+document.getElementById('cl-search').addEventListener('input', (e) => renderChangelogs(e.target.value));
+renderChangelogs();
+</script>
+</body>
+</html>

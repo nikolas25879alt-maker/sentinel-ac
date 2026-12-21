@@ -1,0 +1,19 @@
+{
+  "name": "sentinel-ac-worker",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "cf-typegen": "wrangler types",
+    "db:migrate:local": "wrangler d1 execute sentinel-ac-db --local --file=./schema.sql",
+    "db:migrate:remote": "wrangler d1 execute sentinel-ac-db --remote --file=./schema.sql"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@cloudflare/workers-types": "latest",
+    "typescript": "^5.7.3",
+    "wrangler": "^4.0.0"
+  }
+}
