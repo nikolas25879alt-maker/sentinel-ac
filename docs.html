@@ -69,6 +69,13 @@
 <script src="js/api.js"></script>
 <script>
 const DOCS = [
+    {
+        slug: 'encrypted-cheat-string',
+        title: 'Encrypted / Obfuscated Cheat String Decrypted',
+        severity: 'detection',
+        artifact: 'XOR / Rolling-XOR / x86-64 Stack-String / Base64 / Script Deobfuscation Engine',
+        body: 'An unsigned binary, running non-IDE process, or bypass script concealed cheat/injector/cleaner strings using single-byte XOR, rolling XOR (skCrypter / xorstr), x86/x64 stack-string construction, Base64, caret/backtick escaping, or reversed strings. Scripty Checker automatically decrypted the hidden payload and displays the exact decoding method and recovered string.'
+    },
     // ── v4.2.0 Deep Executed Binaries, Static Cheat Engine & Cleaners ──────
     {
         slug: 'cheat-injector-binary',

@@ -319,6 +319,7 @@ function isExecutedFinding(f) {
 
 function buildFindingTag(f) {
     const slug = String(f.docSlug || '').toLowerCase();
+    if (slug === 'encrypted-cheat-string') return '<span class="xs-tag xs-tag-danger">Decrypted</span>';
     if (slug === 'cheat-injector-binary' || slug === 'fivem-injector') return '<span class="xs-tag xs-tag-danger">Injector</span>';
     if (slug === 'cheat-binary-detected' || slug === 'known-cheat-binary') return '<span class="xs-tag xs-tag-danger">Cheat Binary</span>';
     if (slug === 'trace-cleaner-ran') return '<span class="xs-tag xs-tag-danger">Cleaner / Spoofer</span>';
