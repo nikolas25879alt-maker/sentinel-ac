@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0a0c0b">
     <meta name="color-scheme" content="dark">
-    <title>Staff Dashboard | SentinelAC</title>
+    <title>Staff Dashboard | Scripty Checker</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -18,7 +18,7 @@
 <nav class="navbar">
     <a href="index.html" class="nav-brand">
         <span class="brand-mark"><i class="fas fa-shield-halved"></i></span>
-        <span>sentinel<span class="white">.ac</span></span>
+        <span>Scripty<span class="white"> Checker</span></span>
     </a>
     <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
     <div class="nav-links">
@@ -246,7 +246,7 @@
 
 <footer class="footer-compact">
     <div class="footer-bottom">
-        <span>&copy; 2026 SentinelAC Staff Dashboard</span>
+        <span>&copy; 2026 Scripty Checker Staff Dashboard</span>
         <span>Hosted on GitHub Pages &middot; API on Cloudflare Workers + D1</span>
     </div>
 </footer>
@@ -380,7 +380,7 @@ function renderScans(scanData) {
 function renderRules(rules) {
     const rBody = document.getElementById('rules-body');
     if (!rules || !rules.length) {
-        rBody.innerHTML = '<tr><td colspan="6" class="text-muted">No custom rules defined yet (built-in rules already run inside SentinelAC.exe).</td></tr>';
+        rBody.innerHTML = '<tr><td colspan="6" class="text-muted">No custom rules defined yet (built-in rules already run inside ScriptyChecker.exe).</td></tr>';
         return;
     }
     rBody.innerHTML = rules.map((r) => {

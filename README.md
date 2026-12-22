@@ -1,12 +1,11 @@
-# SentinelAC — Forensic Anti-Cheat Platform (GitHub Pages + Cloudflare Workers)
+# Scripty Checker — Forensic Anti-Cheat Platform (GitHub Pages + Cloudflare Workers)
 
 Full-stack screenshare anti-cheat web platform with a **Cloudflare Workers + D1** backend (zero Discord webhooks), **6-digit PIN session authentication**, **live incremental scan streaming**, **custom YARA / memory string / Amcache hash / MFT rules**, and a **GitHub Pages** frontend.
 
 ## Project Structure
 
 - `worker/` — Cloudflare Workers TypeScript API + D1 SQLite schema (`schema.sql`, `wrangler.jsonc`, `src/index.ts`)
-- `site/` — Static multi-page website ready for GitHub Pages (`index.html`, `scan.html`, `dashboard.html`, `docs.html`, `tools.html`, `changelogs.html`)
-- `scanner-client/WorkerApiClient.cs` — Drop-in C# client to replace `DiscordWebhookClient.cs` in your Windows scanner
+- Root static site — Multi-page website hosted directly on GitHub Pages (`index.html`, `scan.html`, `dashboard.html`, `admin.html`, `docs.html`, `tools.html`, `changelogs.html`, `css/`, `js/`)
 - `.github/workflows/` — Auto-deploy workflows for GitHub Pages and Cloudflare Workers
 
 ## Quick Setup

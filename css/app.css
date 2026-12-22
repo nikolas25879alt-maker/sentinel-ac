@@ -800,22 +800,33 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* Redacted username blur */
+/* Redacted username blur (blurred by default; click any span to reveal, or flip Username hidden toggle) */
 .usr-masked {
     display: inline-block;
-    padding: 0 3px;
+    padding: 0 4px;
     border-radius: 3px;
     background: rgba(255, 255, 255, 0.08);
-    color: transparent;
-    text-shadow: 0 0 7px rgba(230, 235, 232, 0.72);
+    color: var(--text-secondary);
+    filter: blur(5px);
+    cursor: pointer;
     user-select: none;
-    transition: all var(--t-fast);
+    transition: filter var(--t-fast), background var(--t-fast), color var(--t-fast);
+}
+.usr-masked:hover {
+    background: rgba(35, 238, 117, 0.14);
+}
+.usr-masked.is-revealed {
+    filter: none;
+    background: rgba(35, 238, 117, 0.12);
+    color: var(--text);
+    user-select: text;
 }
 body:not(.hide-usernames) .usr-masked {
     padding: 0;
     background: transparent;
     color: inherit;
-    text-shadow: none;
+    filter: none;
+    cursor: text;
     user-select: text;
 }
 

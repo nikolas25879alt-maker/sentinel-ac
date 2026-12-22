@@ -1,5 +1,5 @@
 // worker/src/index.ts
-// SentinelAC Cloudflare Workers Pure REST API v4.1.0
+// Scripty Checker Cloudflare Workers Pure REST API v5.0.0
 // Admin Token Auth only (zero Discord OAuth, zero Discord webhooks)
 
 import {
@@ -27,7 +27,7 @@ import type {
   VerifyPinRequest,
 } from './types';
 
-const API_VERSION = '4.1.0';
+const API_VERSION = '5.0.0';
 const PIN_RATE_LIMIT_MAX_FAILS = 10;
 const PIN_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 
@@ -519,7 +519,7 @@ function formatForensicReportTxt(
   const sub = '-'.repeat(76);
 
   lines.push(sep);
-  lines.push(`SENTINELAC FORENSIC REPORT  |  API v${API_VERSION}`);
+  lines.push(`SCRIPTY CHECKER FORENSIC REPORT  |  API v${API_VERSION}`);
   lines.push(sep);
   lines.push(`Session ID   : ${String(session.id || '')}`);
   lines.push(`Verdict      : ${String(scan?.verdict || (session.status === 'completed' ? 'CLEAN' : 'IN_PROGRESS'))}`);
@@ -634,7 +634,7 @@ export default {
       // ── Health & Auth Verify ────────────────────────────────────────────────
       if (path === '/api/health' && method === 'GET') {
         return jsonResponse(
-          { ok: true, service: 'sentinel-ac-api', version: API_VERSION, timestamp: new Date().toISOString() },
+          { ok: true, service: 'scripty-checker-api', version: API_VERSION, timestamp: new Date().toISOString() },
           200,
           env,
           request
@@ -1185,7 +1185,7 @@ export default {
             status: 200,
             headers: {
               'Content-Type': 'text/plain; charset=utf-8',
-              'Content-Disposition': `attachment; filename="sentinel-scan-${sessionId}.txt"`,
+              'Content-Disposition': `attachment; filename="scripty-checker-scan-${sessionId}.txt"`,
               'Cache-Control': 'no-store',
               ...securityHeaders(),
               ...corsHeaders(env, request),
@@ -1210,7 +1210,7 @@ export default {
           status: 200,
           headers: {
             'Content-Type': 'application/json; charset=utf-8',
-            'Content-Disposition': `attachment; filename="sentinel-scan-${sessionId}.json"`,
+            'Content-Disposition': `attachment; filename="scripty-checker-scan-${sessionId}.json"`,
             'Cache-Control': 'no-store',
             ...securityHeaders(),
             ...corsHeaders(env, request),

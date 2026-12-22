@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0a0c0b">
     <meta name="color-scheme" content="dark">
-    <title>Scan Results | SentinelAC</title>
+    <title>Scan Results | Scripty Checker</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -18,7 +18,7 @@
 <nav class="navbar">
     <a href="index.html" class="nav-brand">
         <span class="brand-mark"><i class="fas fa-shield-halved"></i></span>
-        <span>sentinel<span class="white">.ac</span></span>
+        <span>Scripty<span class="white"> Checker</span></span>
     </a>
     <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
     <div class="nav-links">
@@ -206,7 +206,7 @@
 
 <footer class="footer-compact">
     <div class="footer-bottom">
-        <span>&copy; 2026 SentinelAC &middot; Forensic Scan Report</span>
+        <span>&copy; 2026 Scripty Checker &middot; Forensic Scan Report</span>
         <a href="dashboard.html">Back to Staff Dashboard</a>
     </div>
 </footer>
@@ -236,7 +236,7 @@ let filterExecutedOnly = false;
 let filterDateDD = '';
 let filterDateMM = '';
 let filterDateYYYY = '';
-let hideUsernames = localStorage.getItem('sentinel_hide_usernames') === '1';
+let hideUsernames = localStorage.getItem('scripty_hide_usernames') !== '0';
 let currentUserLogonMs = null;
 let pollTimer = null;
 let lastReportData = null;
@@ -290,7 +290,7 @@ function formatDetailWithUsernameMask(rawDetail) {
     const escaped = esc(rawDetail || '');
     return escaped.replace(/([A-Za-z]:\\Users\\)([^\\/:*?"<>|\s]+)/gi, (_, prefix, user) => {
         if (/^(public|default|default user|all users)$/i.test(user)) return prefix + user;
-        return `${prefix}<span class="usr-masked">${user}</span>`;
+        return `${prefix}<span class="usr-masked" role="button" tabindex="0" title="Click to reveal or hide username">${user}</span>`;
     });
 }
 
@@ -914,8 +914,23 @@ document.getElementById('filter-since-logon').addEventListener('click', (e) => {
 
 document.getElementById('btn-hide-user').addEventListener('click', () => {
     hideUsernames = !hideUsernames;
-    localStorage.setItem('sentinel_hide_usernames', hideUsernames ? '1' : '0');
+    localStorage.setItem('scripty_hide_usernames', hideUsernames ? '1' : '0');
+    document.querySelectorAll('.usr-masked.is-revealed').forEach((el) => el.classList.remove('is-revealed'));
     syncPrivacyToggle();
+});
+
+// Click any individual blurred username to reveal/re-blur it
+document.addEventListener('click', (e) => {
+    const mask = e.target.closest('.usr-masked');
+    if (mask && document.body.classList.contains('hide-usernames')) {
+        mask.classList.toggle('is-revealed');
+    }
+});
+document.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('usr-masked') && document.body.classList.contains('hide-usernames')) {
+        e.preventDefault();
+        e.target.classList.toggle('is-revealed');
+    }
 });
 
 document.getElementById('filter-vt').addEventListener('click', (e) => {
@@ -1002,7 +1017,7 @@ function buildFallbackTxtReport(data) {
     const { session = {}, scan = {}, findings = [] } = data || {};
     const lines = [
         '============================================================',
-        'SENTINELAC FORENSIC SCAN REPORT',
+        'SCRIPTY CHECKER FORENSIC SCAN REPORT',
         '============================================================',
         `Session ID:  ${session.id || 'N/A'}`,
         `Game:        ${session.game || 'N/A'} (${session.scanMode || 'deep'})`,
@@ -1036,7 +1051,7 @@ async function downloadReport(format) {
     const sid = currentSessionId || lastReportData.session?.id || 'report';
     const ext = format === 'json' ? 'json' : 'txt';
     const mime = format === 'json' ? 'application/json;charset=utf-8' : 'text/plain;charset=utf-8';
-    const filename = `sentinelac-${sid}.${ext}`;
+    const filename = `scripty-checker-${sid}.${ext}`;
 
     if (!currentIsDemo && currentSessionId) {
         try {

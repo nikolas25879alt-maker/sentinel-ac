@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0a0c0b">
     <meta name="color-scheme" content="dark">
-    <title>SentinelAC — Forensic Screenshare &amp; Anti-Cheat Platform</title>
+    <title>Scripty Checker — Forensic Screenshare &amp; Anti-Cheat Platform</title>
     <meta name="description" content="Enterprise-grade forensic screenshare scanner for FiveM, Minecraft, CS2, Fortnite, Rust, R6, and Roblox. Powered by Cloudflare Workers with zero Discord webhooks.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,7 +19,7 @@
 <nav class="navbar">
     <a href="index.html" class="nav-brand">
         <span class="brand-mark"><i class="fas fa-shield-halved"></i></span>
-        <span>sentinel<span class="white">.ac</span></span>
+        <span>Scripty<span class="white"> Checker</span></span>
     </a>
     <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
     <div class="nav-links">
@@ -38,7 +38,7 @@
 <main class="lp-main">
     <section class="hero-wrap">
         <div>
-            <span class="eyebrow"><i class="fas fa-bolt"></i> Version 4.3.0 &middot; Cloudflare Workers Edge Backend</span>
+            <span class="eyebrow"><i class="fas fa-bolt"></i> Version 5.0.0 &middot; Cloudflare Workers Edge Backend</span>
             <h1>Forensic Anti-Cheat.<br>Zero Webhooks. Zero Blindspots.</h1>
             <p class="hero-lead">
                 Generate 6-digit PIN sessions from your browser, run a read-only Scroll-to-Accept scanner that never leaks results to the player, and inspect live USN Journal, Recycle Bin, ETW, Amcache, SRUM, DPS, DMA, and multi-browser forensic evidence.
@@ -73,10 +73,10 @@
             </div>
         </div>
 
-        <!-- Interactive SentinelAC v4.1.0 Client Preview (EULA -> PIN -> Live Scan) -->
-        <div class="sc-window" aria-label="Interactive SentinelAC client workflow preview">
+        <!-- Interactive Scripty Checker v5.0.0 Client Preview (EULA -> PIN -> Live Scan) -->
+        <div class="sc-window" aria-label="Interactive Scripty Checker client workflow preview">
             <div class="sc-chrome">
-                <span class="sc-chrome-brand"><span class="sc-chrome-dot"></span> sentinel<span class="white">.ac</span></span>
+                <span class="sc-chrome-brand"><span class="sc-chrome-dot"></span> Scripty<span class="white"> Checker</span></span>
                 <div class="sc-step-tabs" role="tablist">
                     <button type="button" class="sc-step-tab active" data-sc-step="1" role="tab" aria-selected="true">1. EULA</button>
                     <button type="button" class="sc-step-tab" data-sc-step="2" role="tab" aria-selected="false">2. PIN</button>
@@ -100,7 +100,7 @@
                     <div class="sc-eula-scroll" id="sc-eula-scroll">
                         <div class="sc-eula-sec">
                             <h4>00 &mdash; BEFORE CONTINUING</h4>
-                            <p>Only run SentinelAC with a 6-digit session PIN provided by server staff. Select &ldquo;Decline &amp; Exit&rdquo; if you did not authorize a read-only screenshare inspection on this machine.</p>
+                            <p>Only run Scripty Checker with a 6-digit session PIN provided by server staff. Select &ldquo;Decline &amp; Exit&rdquo; if you did not authorize a read-only screenshare inspection on this machine.</p>
                         </div>
                         <div class="sc-eula-sec">
                             <h4>01 &mdash; SCOPE OF READ-ONLY FORENSIC SCAN</h4>
@@ -302,7 +302,7 @@
                         <tr>
                             <th>Capability</th>
                             <th>Legacy Webhook Scanners</th>
-                            <th>SentinelAC v4.1.0 (Edge + D1)</th>
+                            <th>Scripty Checker v5.0.0 (Edge + D1)</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -338,7 +338,7 @@
         <div class="footer-section">
             <a href="index.html" class="nav-brand" style="margin-bottom: 10px;">
                 <span class="brand-mark"><i class="fas fa-shield-halved"></i></span>
-                <span>sentinel<span class="white">.ac</span></span>
+                <span>Scripty<span class="white"> Checker</span></span>
             </a>
             <p class="text-muted" style="max-width: 42ch; font-size: 13px;">
                 Forensic screenshare anti-cheat platform hosted on GitHub Pages with a Cloudflare Workers + D1 backend.
@@ -365,7 +365,7 @@
         </div>
     </div>
     <div class="footer-bottom">
-        <span>&copy; 2026 SentinelAC. All rights reserved.</span>
+        <span>&copy; 2026 Scripty Checker. All rights reserved.</span>
         <span>Frontend: GitHub Pages &middot; Backend: Cloudflare Workers + D1</span>
     </div>
 </footer>
@@ -388,7 +388,7 @@
     }
 })();
 
-// Interactive 3-step SentinelAC v4.1.0 client preview
+// Interactive 3-step Scripty Checker v5.0.0 client preview
 (() => {
     const tabs = document.querySelectorAll('.sc-step-tab');
     const panes = {

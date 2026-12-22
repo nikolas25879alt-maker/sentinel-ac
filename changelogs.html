@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0a0c0b">
     <meta name="color-scheme" content="dark">
-    <title>Changelogs | SentinelAC</title>
+    <title>Changelogs | Scripty Checker</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -18,7 +18,7 @@
 <nav class="navbar">
     <a href="index.html" class="nav-brand">
         <span class="brand-mark"><i class="fas fa-shield-halved"></i></span>
-        <span>sentinel<span class="white">.ac</span></span>
+        <span>Scripty<span class="white"> Checker</span></span>
     </a>
     <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
     <div class="nav-links">
@@ -41,7 +41,7 @@
         <div>
             <div class="xs-title">
                 <h1>Changelogs</h1>
-                <span class="chip chip-accent">Current Version: 4.3.0</span>
+                <span class="chip chip-accent">Current Version: 5.0.0</span>
             </div>
             <p class="xs-sub">Stay updated with the latest forensic detections, backend upgrades, and scanner improvements.</p>
         </div>
@@ -55,7 +55,7 @@
 
 <footer class="footer-compact">
     <div class="footer-bottom">
-        <span>&copy; 2026 SentinelAC Release Notes</span>
+        <span>&copy; 2026 Scripty Checker Release Notes</span>
         <a href="dashboard.html">Staff Dashboard</a>
     </div>
 </footer>
@@ -65,11 +65,30 @@
 <script>
 const RELEASES = [
     {
-        version: '4.3.0',
-        date: 'December 21, 2026',
+        version: '5.0.0',
+        date: 'December 22, 2026',
         latest: true,
         features: [
-            'Ported clean obsidian/emerald particle & crosshair loader aesthetic into SentinelAC.exe with 3-step Scroll-to-Accept EULA → Zero-checkbox PIN → Neutral 10s auto-close flow',
+            'Full platform rebrand to Scripty Checker across desktop client, Cloudflare Workers API, and web dashboard',
+            'Brand-new pure-white monochrome ScriptyChecker.exe UI featuring centered custom artwork, subtle dark particles, ImSpinner (SpinnerAngTriple) kinetic loader, Scroll-to-Accept EULA (0% → 100%, self-scanning allowed), 6-slot PIN entry ([ ][ ][ ] - [ ][ ][ ]), animated completion check + 10s countdown ring, and offline retry phase',
+            'Added live Kernel Module Memory Driver Scanner (NtQuerySystemInformation / SystemModuleInformation) catching 37+ BYOVD vulnerable drivers, unsigned loaded kernel drivers, and deleted-on-disk running drivers with kernel base addresses and SHA-256 hashes',
+            'Added Fake / Spoofed / Self-Signed Authenticode Signature Scanner + CurrentUser\\TrustedPublisher self-signed certificate audit',
+            'Added 3-layer Discord Downloaded Files Scanner (NTFS :Zone.Identifier ADS, 7-browser SQLite download URLs, and Discord Desktop Cache_Data) with SHA-256 VirusTotal links',
+            'Added Registry Embedded PE Binary Scanner (REG_BINARY >= 32 KB MZ+PE payloads) and expanded deep disk sweep to 40,000 candidate files + 1 GB per-process memory sweep + 24-hour USN Journal sweep',
+            'Usernames in scan paths are now blurred by default on scan.html — click any blurred username individually to reveal/re-blur, or toggle all globally with the Username hidden switch',
+        ],
+        improvements: [
+            'Fixed global [hidden] CSS specificity bug so live bars, verdict banners, and action buttons toggle cleanly with zero visual glitches',
+            'Cleaned single Release folder build containing only ScriptyChecker.exe and ScriptyChecker.exe.config (zero XML/PDB clutter)',
+            'Updated Detection Docs and Cloudflare Workers API to v5.0.0 with Scripty Checker .TXT/.JSON forensic report exports',
+        ],
+    },
+    {
+        version: '4.3.0',
+        date: 'December 21, 2026',
+        latest: false,
+        features: [
+            'Upgraded client loader workflow with 3-step Scroll-to-Accept EULA → Zero-checkbox PIN → Neutral 10s auto-close flow',
             '12-Stage structured live progress streaming + remote Stop Scan cancellation (POST /api/scans/:id/cancel)',
             'Overhauled scan.html with sticky top LIVE progress bar (Stage X of 12 + Stop Scan), 2-column sticky left forensic sidebar with live counts, and relative timestamp ages on Verdict facts',
             'Added grouped collapsible finding accordions (auto-grouping repeated titles cleanly), Since Logon filter, DD/MM/YYYY date filter, and Username Hidden privacy blur switch for screenshots & streams',
@@ -86,13 +105,13 @@ const RELEASES = [
         latest: false,
         features: [
             'Enabled SeDebugPrivilege at scan start so memory scanning succeeds on protected Windows services (DPS, PcaSvc, SysMain, DiagTrack, Dnscache, MpsSvc, DusmSvc) + expanded MEM_PRIVATE | MEM_MAPPED scanning to unsigned live processes',
-            'Added multi-threaded DeepExecutableScanner.cs sweeping up to 8,000 candidate binaries & scripts across Downloads, Desktop, Documents, Temp, AppData, game folders, and secondary drives',
+            'Added multi-threaded DeepExecutableScanner sweeping candidate binaries & scripts across Downloads, Desktop, Documents, Temp, AppData, game folders, and secondary drives',
             'Full Executed Binary Harvester (BAM/DAM, PCA, MuiCache, AppCompat Store, UserAssist) flagging Deleted Executed Files, Tampered Signatures, Notable Signed Tools/BYOVD, and Unsigned Executed Files with 1-click VirusTotal SHA-256 hashes',
             'Deep Static Cheat Analyzer catching DLL/Process Injectors, External/Internal Cheat Capability combos, Known Cheat Loaders/Executors/JARs, Trace Cleaners & HWID Spoofers, and malicious .bat/.ps1/.ahk/.lua/.py script contents',
-            'Upgraded scan.html with Has VirusTotal Hash & Executed Files quick filter pills, crisp finding tags, and complete v4.2.0 Detection Docs coverage (74/74 scanner slugs)',
+            'Upgraded scan.html with Has VirusTotal Hash & Executed Files quick filter pills, crisp finding tags, and complete Detection Docs coverage',
         ],
         improvements: [
-            'Strict self-exclusion (process path + Assembly.Location + SHA-256) so SentinelAC.exe never flags itself',
+            'Strict self-exclusion (process path + Assembly.Location + SHA-256) so ScriptyChecker.exe never flags itself',
             'Catalog-trusted Microsoft binaries skipped from generic heuristics while still checking BYOVD/RE tools and tampered embedded certificates',
             'Deduplicates findings cleanly by SHA-256/path keeping highest severity and exact execution timestamps',
         ],
@@ -102,15 +121,15 @@ const RELEASES = [
         date: 'December 21, 2026',
         latest: false,
         features: [
-            'Redesigned 3-step obsidian/emerald SentinelAC.exe UI: Scroll-to-Accept EULA (0% → 100% live badge, Decline & Exit, locked I Agree) → Zero-checkbox 6-digit PIN → Neutral 10s auto-close finish with zero result leaks to the player',
-            'Added UsnJournalScanner.cs: native FSCTL_READ_USN_JOURNAL parser catching manually deleted Prefetch (.pf), deleted/edited FiveM .rpf files, deleted cheat/cleaner traces, and renamed executable extensions',
-            'Added DeepArtifactScanner.cs: $Recycle.Bin $I*/$R* binary parser with SHA-256 recovery, live ntdll!EtwEventWrite patching check in game processes, lock-free Multi-Browser SQLite cheat-domain/download scanner (Chrome, Edge, Brave, Opera/GX, Vivaldi, Firefox), and Amcache custom SHA-1 hash matching',
-            'Upgraded landing page with interactive 3-step client preview, workflow steps, operational modes, architecture comparison table, and full v4.1.0 Detection Docs coverage',
+            'Redesigned 3-step ScriptyChecker.exe UI: Scroll-to-Accept EULA (0% → 100% live badge, Decline & Exit, locked I Agree) → Zero-checkbox 6-digit PIN → Neutral 10s auto-close finish with zero result leaks to the player',
+            'Added UsnJournalScanner: native FSCTL_READ_USN_JOURNAL parser catching manually deleted Prefetch (.pf), deleted/edited FiveM .rpf files, deleted cheat/cleaner traces, and renamed executable extensions',
+            'Added DeepArtifactScanner: $Recycle.Bin $I*/$R* binary parser with SHA-256 recovery, live ntdll!EtwEventWrite patching check in game processes, lock-free Multi-Browser SQLite cheat-domain/download scanner (Chrome, Edge, Brave, Opera/GX, Vivaldi, Firefox), and Amcache custom SHA-1 hash matching',
+            'Upgraded landing page with interactive 3-step client preview, workflow steps, operational modes, architecture comparison table, and full Detection Docs coverage',
         ],
         improvements: [
             'Completely removed all verdict, count, report URL, and local save buttons from the player-facing scanner client',
             'Zero-lock read-only copying of browser SQLite databases and Amcache streams so open browsers never cause sharing violations',
-            'Added 11+ new Detection Docs entries covering every v4.1.0 docSlug with instant search and severity filtering',
+            'Added 11+ new Detection Docs entries with instant search and severity filtering',
         ],
     },
     {
@@ -127,7 +146,7 @@ const RELEASES = [
         improvements: [
             'Eliminated false positives on Windows 11 Hyper-V/WSL2/HVCI, JVM/V8 JIT pages, normal SSD USN journal sizes, and Windows 11 24H2 Search DB',
             'Tightened embedded string rule filtering to eliminate generic binary false detections while preserving cheat coverage',
-            'Added exponential backoff retry and incremental batch streaming to SentinelAC.exe uploads',
+            'Added exponential backoff retry and incremental batch streaming to ScriptyChecker.exe uploads',
             'Full FontAwesome 6.5.2 Free icon audit and complete Detection Docs coverage for every scanner docSlug',
         ],
     },

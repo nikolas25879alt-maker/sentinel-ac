@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0a0c0b">
     <meta name="color-scheme" content="dark">
-    <title>Detection Docs | SentinelAC</title>
+    <title>Detection Docs | Scripty Checker</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -18,7 +18,7 @@
 <nav class="navbar">
     <a href="index.html" class="nav-brand">
         <span class="brand-mark"><i class="fas fa-shield-halved"></i></span>
-        <span>sentinel<span class="white">.ac</span></span>
+        <span>Scripty<span class="white"> Checker</span></span>
     </a>
     <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
     <div class="nav-links">
@@ -41,9 +41,9 @@
         <div>
             <div class="xs-title">
                 <h1>Detection Documentation</h1>
-                <span class="chip chip-accent">v4.2.0 Complete Coverage</span>
+                <span class="chip chip-accent">v5.0.0 Complete Coverage</span>
             </div>
-            <p class="xs-sub">Every forensic flag emitted by SentinelAC explained &mdash; what artifact triggered it, how to read timestamps against logon time, and what constitutes confirmed evidence vs. human review.</p>
+            <p class="xs-sub">Every forensic flag emitted by Scripty Checker explained &mdash; what artifact triggered it, how to read timestamps against logon time, and what constitutes confirmed evidence vs. human review.</p>
         </div>
     </header>
 
@@ -60,7 +60,7 @@
 
 <footer class="footer-compact">
     <div class="footer-bottom">
-        <span>&copy; 2026 SentinelAC Detection Reference</span>
+        <span>&copy; 2026 Scripty Checker Detection Reference</span>
         <a href="scan.html?demo=1">View Example Scan</a>
     </div>
 </footer>
@@ -110,7 +110,7 @@ const DOCS = [
         title: 'Unsigned Executed Binary (VirusTotal Ready)',
         severity: 'warning',
         artifact: 'BAM/DAM, PCA, MuiCache, UserAssist + Authenticode / Windows Catalog Verification',
-        body: 'An executable or DLL that ran on this PC has no valid Authenticode or Windows Catalog signature. Even if static cheat signatures did not trigger, SentinelAC surfaces it with its full SHA-256 hash so staff can verify it on VirusTotal in one click.'
+        body: 'An executable or DLL that ran on this PC has no valid Authenticode or Windows Catalog signature. Even if static cheat signatures did not trigger, Scripty Checker surfaces it with its full SHA-256 hash so staff can verify it on VirusTotal in one click.'
     },
 
     // ── v4.1.0 Deep USN, Recycle Bin, ETW, Amcache & Multi-Browser Engine ──
@@ -201,6 +201,34 @@ const DOCS = [
         body: 'Confirmed signature match against known FiveM, Minecraft, CS2, Fortnite, Rust, R6, or Roblox cheat loaders, .jar clients, .rpf mods, executors, or .bin payloads — even after deletion from disk.'
     },
     {
+        slug: 'discord-downloaded-file',
+        title: 'File Downloaded From Discord (ADS / Browser / Cache)',
+        severity: 'warning',
+        artifact: 'NTFS :Zone.Identifier HostUrl, Browser Downloads SQLite, Discord Cache_Data',
+        body: 'Detects executables, DLLs, JARs, RPFs, scripts, or archives downloaded directly from Discord attachments (cdn.discordapp.com / media.discordapp.net) via NTFS Zone.Identifier streams, multi-browser download history, and Discord desktop cache — even after browser history is cleared. Includes SHA-256 for VirusTotal lookup when present on disk.'
+    },
+    {
+        slug: 'vulnerable-driver-memory',
+        title: 'Vulnerable Driver Loaded In Kernel Memory (BYOVD)',
+        severity: 'detection',
+        artifact: 'NtQuerySystemInformation(SystemModuleInformation) Kernel Module List',
+        body: 'Queries the live kernel module table directly and detects 35+ known BYOVD vulnerable drivers (iqvw64e.sys, rtcore64.sys, dbutil_2_3.sys, gdrv.sys, mhyprot2.sys, capcom.sys, etc.) currently loaded in kernel memory with base address and SHA-256.'
+    },
+    {
+        slug: 'spoofed-signature',
+        title: 'Fake / Self-Signed / Spoofed Digital Signature',
+        severity: 'detection',
+        artifact: 'PE Authenticode Certificate Table, X509Certificate2 & Windows Catalog Verification',
+        body: 'Detects binaries carrying a self-signed certificate or an untrusted certificate claiming to be Microsoft, NVIDIA, Intel, AMD, Valve, Rockstar, BattlEye, or EasyAntiCheat that fails Windows Authenticode/Catalog chain verification.'
+    },
+    {
+        slug: 'registry-embedded-pe',
+        title: 'Hidden PE Binary Embedded In Registry',
+        severity: 'detection',
+        artifact: 'HKCU\\Software & HKLM\\Software REG_BINARY Values (>= 32 KB)',
+        body: 'Flags oversized Registry binary values containing a valid Windows MZ + PE executable header — a classic fileless technique used to store cheat loaders or payloads off disk.'
+    },
+    {
         slug: 'yara-pe',
         title: 'YARA / Disguised PE / Packed Binary / Autoclicker Heuristic',
         severity: 'detection',
@@ -277,7 +305,7 @@ const DOCS = [
         title: 'DMA Card / Spoofed PCIe Firmware Found',
         severity: 'detection',
         artifact: 'PCIe Configuration Space, IOMMU / Kernel DMA Protection, Device Manager',
-        body: 'Direct Memory Access (DMA) cards sit in a PCIe/M.2 slot and read game memory externally. SentinelAC inspects PCIe descriptors, firmware spoofing anomalies, and USB-C DMA bridges.'
+        body: 'Direct Memory Access (DMA) cards sit in a PCIe/M.2 slot and read game memory externally. Scripty Checker inspects PCIe descriptors, firmware spoofing anomalies, and USB-C DMA bridges.'
     },
     {
         slug: 'kmbox-usb',
@@ -489,7 +517,7 @@ const DOCS = [
         title: 'Spoofed Windows Install Date / Time Stomping',
         severity: 'warning',
         artifact: 'Registry InstallDate vs NTFS $MFT Creation Timestamp',
-        body: 'HWID spoofers and cleaners modify system install dates or file timestamps. SentinelAC compares registry InstallDate against NTFS root creation timestamps.'
+        body: 'HWID spoofers and cleaners modify system install dates or file timestamps. Scripty Checker compares registry InstallDate against NTFS root creation timestamps.'
     },
     {
         slug: 'time-change',
@@ -688,7 +716,7 @@ const DOCS = [
         slug: 'general',
         title: 'General Forensic Finding',
         severity: 'info',
-        artifact: 'SentinelAC Forensic Engine & Custom Staff Rules',
+        artifact: 'Scripty Checker Forensic Engine & Custom Staff Rules',
         body: 'Catch-all reference for custom staff rules or informational telemetry entries without a specialized documentation slug.'
     }
 ];

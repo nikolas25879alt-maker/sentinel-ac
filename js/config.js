@@ -1,10 +1,10 @@
 // js/config.js
-// SentinelAC frontend configuration & Admin Token storage helpers.
+// Scripty Checker frontend configuration & Admin Token storage helpers.
 
 window.SENTINEL_CONFIG = {
-  BRAND_NAME: 'sentinel',
-  BRAND_TLD: '.ac',
-  CURRENT_VERSION: '4.3.0',
+  BRAND_NAME: 'Scripty Checker',
+  BRAND_TLD: '',
+  CURRENT_VERSION: '5.0.0',
   DEFAULT_API_BASE: 'https://sentinel-ac-api.nikolas25879alt.workers.dev',
 };
 

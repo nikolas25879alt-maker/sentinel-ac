@@ -1,4 +1,4 @@
-// js/api.js — SentinelAC Cloudflare Worker API Client v4.0.0 (Admin Token Auth)
+// js/api.js — Scripty Checker Cloudflare Worker API Client v5.0.0 (Admin Token Auth)
 
 window.SentinelApi = {
   async request(path, options = {}) {
