@@ -4,7 +4,7 @@
 window.SENTINEL_CONFIG = {
   BRAND_NAME: 'Scripty Checker',
   BRAND_TLD: '',
-  CURRENT_VERSION: '5.0.0',
+  CURRENT_VERSION: '5.1.0',
   DEFAULT_API_BASE: 'https://sentinel-ac-api.nikolas25879alt.workers.dev',
 };
 

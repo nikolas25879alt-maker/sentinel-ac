@@ -41,7 +41,7 @@
         <div>
             <div class="xs-title">
                 <h1>Changelogs</h1>
-                <span class="chip chip-accent">Current Version: 5.0.0</span>
+                <span class="chip chip-accent">Current Version: 5.1.0</span>
             </div>
             <p class="xs-sub">Stay updated with the latest forensic detections, backend upgrades, and scanner improvements.</p>
         </div>
@@ -65,9 +65,26 @@
 <script>
 const RELEASES = [
     {
-        version: '5.0.0',
+        version: '5.1.0',
         date: 'December 22, 2026',
         latest: true,
+        features: [
+            'Embedded Gold Threat Intelligence Engine (GoldThreatIntel.cs): 1,012 curated cheat/DMA/bypass/spoofer domains, 1,038 DPS/PDB compilation timestamps (strictly scoped to DPS/DiagTrack), 631 deterministic cheat/cleaner SHA-1 hashes, 27 exact SHA-256 hashes, 100 PE Import Hashes (Imphash MD5), and 336 multi-string YARA cheat families',
+            'Real PE Import Hash (Imphash MD5) calculator in C# catching renamed, re-signed, and rebuilt cheat loaders even when strings are stripped',
+            'Added EliteForensics.cs with 25+ new high-precision detections: Fake Microsoft cert store & Rogue CA audit, Discord ASAR vulnerability & updater.node swap bypass, EventLog .evtx Read-Only & WMI Autologger ETW kill switch, .cpl/.inf/.msi/.reg extension hijacks, Prefetch Read-Only/Duplicate-Hash/FileInfo.sys/SysMain ntdll inline hook checks, SRUM ESE header & missing transaction logs, planted system DLL hijacks (arialbold.TTF MZ, wbem\\NVVideoEffects.dll, cscapi.dll, imapi2.dll, Tasks\\hijack, {abadabadu} CSRSS cleaner), BCD00000000 DSE/TestSign, Defender StartOverride, CFG disabled, PCILeech 10EE:0666 & Arduino 25A7:5864 DMA/HID checks, SMM firmware, letterless mounted volumes, deleted PCIe/partition events, and erased live PE headers',
+            'Added StringDecryptor.cs: single-pass O(N) single-byte XOR (all 255 keys), rolling XOR (skCrypter/xorstr), x86/x64 stack-string reconstruction, and 3-pass script/PowerShell deobfuscation (Base64, carets, backticks, char-code arrays, hex, reversed strings)',
+            'Upgraded ScriptyChecker.exe PIN screen with a 100% flicker-free double-buffered GDI+ 6-slot PIN control + expanded 12-section legal EULA & Data Usage Policy',
+        ],
+        improvements: [
+            'Single-pass O(N) Amcache.hve SHA-1 scanner checking all 631 Gold cheat hashes + custom staff rules in under 15 ms',
+            'Eliminated false memory detections on IDEs, browsers, chat clients, and terminals while keeping DPS timestamps strictly scoped to DPS & DiagTrack',
+            'Plain-text username unhide on scan.html (zero green box when revealed)',
+        ],
+    },
+    {
+        version: '5.0.0',
+        date: 'December 22, 2026',
+        latest: false,
         features: [
             'Full platform rebrand to Scripty Checker across desktop client, Cloudflare Workers API, and web dashboard',
             'Brand-new pure-white monochrome ScriptyChecker.exe UI featuring centered custom artwork, subtle dark particles, ImSpinner (SpinnerAngTriple) kinetic loader, Scroll-to-Accept EULA (0% → 100%, self-scanning allowed), 6-slot PIN entry ([ ][ ][ ] - [ ][ ][ ]), animated completion check + 10s countdown ring, and offline retry phase',
