@@ -199,7 +199,7 @@ function renderAuditLogs() {
     aBody.innerHTML = filtered.length
         ? filtered.map((l) => `
             <tr>
-                <td class="mono" style="font-size:11px;white-space:nowrap;">${esc((l.createdAt || '').replace('T', ' ').slice(5, 19))}</td>
+                <td class="mono" style="font-size:11px;white-space:nowrap;">${esc(window.SentinelUI.formatLocalTime(l.createdAt).slice(5))}</td>
                 <td><span class="chip">${esc(l.action)}</span></td>
                 <td class="text-muted" style="font-size:12px;">${esc(l.detail || l.target || '—')}</td>
             </tr>`).join('')

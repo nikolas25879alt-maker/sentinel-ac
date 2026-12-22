@@ -364,15 +364,16 @@ function renderScans(scanData) {
         return;
     }
     scBody.innerHTML = scans.map((sc) => {
-        const vClass = sc.verdict === 'FLAGGED' ? 'chip-danger' : sc.verdict === 'REVIEW' ? 'chip-warn' : 'chip-accent';
+        const vClass = sc.verdict === 'FLAGGED' ? 'chip-danger' : sc.verdict === 'REVIEW' ? 'chip-warn' : sc.verdict === 'IN_PROGRESS' ? 'chip-info' : 'chip-accent';
+        const timeText = sc.completedAt ? window.SentinelUI.formatLocalTime(sc.completedAt) : 'Live';
         return `
             <tr>
                 <td class="mono"><a href="scan.html?id=${encodeURIComponent(sc.sessionId)}">${esc(sc.sessionId)}</a></td>
                 <td>${esc(sc.game)}</td>
                 <td>${esc(sc.playerTag || sc.userName || sc.machineName || '—')}</td>
-                <td><span class="chip ${vClass}">${esc(sc.verdict)}</span></td>
+                <td><span class="chip ${vClass}">${esc(sc.verdict === 'IN_PROGRESS' ? 'LIVE' : sc.verdict)}</span></td>
                 <td class="mono"><span class="text-danger">${sc.detectionsCount}</span> / <span class="text-warn">${sc.warningsCount}</span> / <span class="text-info">${sc.infoCount}</span></td>
-                <td class="mono" style="font-size:11px;">${esc((sc.completedAt || '').replace('T', ' ').slice(0, 19))}</td>
+                <td class="mono" style="font-size:11px;">${esc(timeText)}</td>
             </tr>`;
     }).join('');
 }

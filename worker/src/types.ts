@@ -58,10 +58,25 @@ export interface VerifyPinRequest {
   machineName?: string;
 }
 
+export interface ScanBaselineInput {
+  isAdmin?: boolean;
+  windowsVersion?: string;
+  windowsBuild?: string;
+  windowsInstalled?: string;
+  pcStartTime?: string;
+  userLogonTime?: string;
+  explorerStartTime?: string;
+  serialNumber?: string;
+  proxyVpn?: string;
+  machineName?: string;
+  userName?: string;
+}
+
 export interface ProgressUpdateRequest {
   percent: number;
   status: string;
   stage?: string;
+  baseline?: ScanBaselineInput | null;
   findings?: IncomingFinding[];
 }
 

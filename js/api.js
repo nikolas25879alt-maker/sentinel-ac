@@ -133,6 +133,30 @@ window.SentinelUI = {
     el._timer = setTimeout(() => el.classList.remove('show'), 2400);
   },
 
+  parseUtcMs(str) {
+    if (!str || typeof str !== 'string') return null;
+    const s = str.trim();
+    if (!s || s === 'N/A' || s === '—' || s === 'In progress') return null;
+    // ISO-8601 with explicit Z or timezone offset
+    if (/(?:Z|[+-]\d{2}:?\d{2})$/i.test(s)) {
+      const ms = Date.parse(s);
+      return Number.isFinite(ms) ? ms : null;
+    }
+    // Space/T-separated UTC string from scanner/D1 (e.g. "2026-12-22 07:58:12")
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
+    if (!m) return null;
+    const ms = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6] || 0));
+    return Number.isFinite(ms) ? ms : null;
+  },
+
+  formatLocalTime(str, fallback = '—') {
+    const ms = this.parseUtcMs(str);
+    if (ms === null) return str ? String(str) : fallback;
+    const d = new Date(ms);
+    const p2 = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
+  },
+
   async copy(text, label = 'Copied to clipboard') {
     try {
       await navigator.clipboard.writeText(text);

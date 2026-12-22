@@ -27,7 +27,7 @@ import type {
   VerifyPinRequest,
 } from './types';
 
-const API_VERSION = '5.0.0';
+const API_VERSION = '5.1.0';
 const PIN_RATE_LIMIT_MAX_FAILS = 10;
 const PIN_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 
@@ -991,6 +991,53 @@ export default {
         const isCancelled = postUpdate?.status === 'cancelled';
 
         let ingested = 0;
+        if (!isCancelled && body.baseline && typeof body.baseline === 'object') {
+          const b = body.baseline;
+          const game = String(auth.session.game || 'FiveM');
+          const scanMode = String(auth.session.scan_mode || 'deep');
+          await env.DB.prepare(
+            `INSERT INTO scans (
+              session_id, game, scan_mode, verdict,
+              detections_count, warnings_count, info_count, total_count,
+              started_at, completed_at, duration_ms, is_admin,
+              windows_version, windows_build, windows_installed,
+              pc_start_time, user_logon_time, serial_number, proxy_vpn,
+              machine_name, user_name, test_signing, kernel_debug,
+              secure_boot, core_isolation, raw_meta_json
+            ) VALUES (?, ?, ?, 'IN_PROGRESS', 0, 0, 0, 0, ?, '', 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 1, 1, ?)
+            ON CONFLICT(session_id) DO UPDATE SET
+              is_admin = excluded.is_admin,
+              windows_version = CASE WHEN excluded.windows_version != '' THEN excluded.windows_version ELSE scans.windows_version END,
+              windows_build = CASE WHEN excluded.windows_build != '' THEN excluded.windows_build ELSE scans.windows_build END,
+              windows_installed = CASE WHEN excluded.windows_installed != '' THEN excluded.windows_installed ELSE scans.windows_installed END,
+              pc_start_time = CASE WHEN excluded.pc_start_time != '' THEN excluded.pc_start_time ELSE scans.pc_start_time END,
+              user_logon_time = CASE WHEN excluded.user_logon_time != '' THEN excluded.user_logon_time ELSE scans.user_logon_time END,
+              serial_number = CASE WHEN excluded.serial_number != '' THEN excluded.serial_number ELSE scans.serial_number END,
+              proxy_vpn = CASE WHEN excluded.proxy_vpn != '' THEN excluded.proxy_vpn ELSE scans.proxy_vpn END,
+              machine_name = CASE WHEN excluded.machine_name != '' THEN excluded.machine_name ELSE scans.machine_name END,
+              user_name = CASE WHEN excluded.user_name != '' THEN excluded.user_name ELSE scans.user_name END,
+              raw_meta_json = CASE WHEN scans.raw_meta_json = '' OR scans.raw_meta_json IS NULL THEN excluded.raw_meta_json ELSE scans.raw_meta_json END`
+          )
+            .bind(
+              sessionId,
+              game,
+              scanMode,
+              nowIso,
+              b.isAdmin ? 1 : 0,
+              (b.windowsVersion || '').slice(0, 128),
+              (b.windowsBuild || '').slice(0, 64),
+              (b.windowsInstalled || '').slice(0, 64),
+              (b.pcStartTime || '').slice(0, 64),
+              (b.userLogonTime || '').slice(0, 64),
+              (b.serialNumber || '').slice(0, 128),
+              (b.proxyVpn || 'Not found').slice(0, 128),
+              (b.machineName || '').slice(0, 128),
+              (b.userName || '').slice(0, 128),
+              JSON.stringify({ services: [], warnings: [], meta: { explorerStartTime: (b.explorerStartTime || '').slice(0, 64) } })
+            )
+            .run();
+        }
+
         if (!isCancelled && Array.isArray(body.findings) && body.findings.length > 0) {
           const normalized = normalizeAndDedupeFindings(body.findings, 250);
           await upsertFindingsBatch(env, sessionId, normalized, nowIso);
@@ -1243,7 +1290,16 @@ export default {
             .all(),
         ]);
         if (!session) return jsonResponse({ error: 'Scan session not found.' }, 404, env, request);
-        return jsonResponse({ session, scan: scan || null, findings: findingsRes.results || [] }, 200, env, request);
+        const parsedScan = scan
+          ? {
+              ...scan,
+              meta: safeParseJson<{ services?: unknown[]; warnings?: string[]; meta?: Record<string, unknown> }>(
+                scan.raw_meta_json,
+                {}
+              ),
+            }
+          : null;
+        return jsonResponse({ session, scan: parsedScan, findings: findingsRes.results || [] }, 200, env, request);
       }
 
       // ── Notes & Searchable/Paginated Scan List ──────────────────────────────
